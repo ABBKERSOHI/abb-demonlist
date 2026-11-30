@@ -286,7 +286,8 @@ body.wide .left{max-width:100%;min-width:100%}body.wide .right{display:none}
 .cl-msg:not(:last-child){border-bottom:1px solid var(--color-border)}
 .cl-av{grid-area:av;width:72px;height:72px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #2c3549}
 .cl-text{grid-area:text;margin:0;font-size:1.03em;line-height:1.55}
-.cl-text a,.cl-text b{font-weight:700}.cl-text a:hover{color:var(--accent)}
+.cl-text a,.cl-text b{font-weight:700}
+.cl-tier{display:inline-block;margin:0 .1em 0 .2em;vertical-align:.08em;font-size:.68em}.cl-tier .tier{padding:.12em .55em;gap:.35em}.cl-text a:hover{color:var(--accent)}
 .cl-sep{grid-area:sep;align-self:stretch;width:1px;background:#4a5268}
 .cl-date{grid-area:date;font-size:.85em;opacity:.75;white-space:nowrap}
 .cl-slot{grid-area:slot;display:flex;justify-content:center}

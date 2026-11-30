@@ -46,5 +46,12 @@ const PLAYERS = [
     "UltraSans", "Hidden in the Sand", "Cataclysm", "Misty Mountains", "Niwa", "Troll Level",
     "Neferrous", "Acu", "The Super Hotdog", "Through the Decay", "Red World", "Rauchkamer"
   ]},
-  {name: "JustCheesy", tag: "Mikan", country: "es", levels: ["Storming Summit"]},
+  {name: "JustCheesy", tag: "Mikan", country: "es", levels: [
+    "Storming Summit", "Black Blizzard", "Rash", "Betrayal of Fate", "Playing Possum", "To the Blue Moon",
+    "Annihilation Nation", "Zettabyte", "Hidden in the Sand", "Troll Level", "Acu"
+  ]},
+  {name: "EMI", tag: "Mikan",country: "cl", levels: [
+    "arctic lights", "eternal moment", "omega", "wasureta", "Sonic wave", "Erebus", "Chromatic haze", "Delta Interface", "aesthetic", "distraught",
+    "Black blizzard", "chroma ii", "blade of justice", "Bloodbath", "moment", "untitled", "aftermath", "Cataclysm", "niwa", "troll level", "acu", "red world"
+  ]},
 ];

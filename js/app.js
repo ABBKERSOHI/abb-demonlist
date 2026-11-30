@@ -123,13 +123,14 @@ function ratingPage() {
 }
 
 /* ---------- Página CHANGELOG (estilo canal "changelog" del Discord de Pointercrate) ---------- */
-const clName = n => { const l = find(n); return l ? `<a href="#/${l.rank}">${esc(n)}</a>` : `<b>${esc(n)}</b>`; };
+const clName = n => { const l = find(n); return l ? `<a href="#/${l.rank}">${esc(n)}</a> <span class="cl-tier">${tier(l.tier)}</span>` : `<b>${esc(n)}</b>`; };
 function clText(e) {
   const push = e.pushes ? ` This pushes ${clName(e.pushes)} into the ${esc(e.into || 'Extended')} List.` : '';
   if (e.type === 'swap') return `${clName(e.a)} and ${clName(e.b)} have been swapped on the List, with ${clName(e.a)} now above at #${e.posA}, and ${clName(e.b)} below at #${e.posB}.${push}`;
   const ab = [e.above && `above ${clName(e.above)}`, e.below && `below ${clName(e.below)}`].filter(Boolean).join(' and ');
   const head = {added: `placed at #${e.to}`, raised: `raised from #${e.from} to #${e.to}`, lowered: `lowered from #${e.from} to #${e.to}`}[e.type];
-  return `${clName(e.level)} has been ${head} on the List${ab ? ', ' + ab : ''}.${push}`;
+  const hardest = e.type === 'added' && e.to === 1 ? ', making this the hardest level beaten by ABB' : '';
+  return `${clName(e.level)} has been ${head} on the List${ab ? ', ' + ab : ''}${hardest}.${push}`;
 }
 const clDate = e => { const [y, m, d] = e.date.split('-'); return `${d}/${m}/${y.slice(2)}${e.time ? ', ' + e.time : ''}`; };
 function changelogPage() {
