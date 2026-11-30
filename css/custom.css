@@ -1,0 +1,281 @@
+/* Ajustes propios sobre el CSS original de pointercrate */
+.content{padding-top:70px}
+.ratio-16-9{aspect-ratio:16/9;display:block}
+.thumb{background-position:center}
+nav .nav-icon{font-weight:600;letter-spacing:.04em}
+.demon-info{min-width:0}
+.right .search{margin:10px 0}
+.right .search input{width:100%;background:transparent;color:inherit}
+.right ul li{font-size:.8em;padding:2px 0}
+.panel h2 a:hover,.nav-item:hover{color:var(--color-pc-button-bg)}
+#level-info b{font-size:.9em}
+q{font-style:italic}
+
+/* ---- Paneles grandes en pantallas amplias ---- */
+@media (min-width:1400px){
+  .m-center{max-width:1360px!important;margin-left:calc(50% - 680px)!important;margin-right:calc(50% - 680px)!important}
+  .center{max-width:1360px;padding-left:calc(50% - 680px);padding-right:calc(50% - 680px)}
+}
+.panel.big{padding:24px}
+.panel.big h2{font-size:1.9em}
+.panel.big h3{font-size:1.1em;margin:10px 0}
+.panel.big .small-info{text-align:left;font-size:.9em;opacity:.85}
+@media (min-width:768px){.panel.big .thumb{min-width:42%;max-width:42%}.panel.big .demon-byline{padding-left:28px}}
+.thumb{transition:filter .3s}.thumb:hover{filter:brightness(1.12)}
+.nav-item.active{box-shadow:inset 0 -4px 0 var(--color-pc-button-bg)}
+
+/* ---- Tiers: colores del NLW. --t texto, --b fondo, --x caja del contador ---- */
+.tier{display:inline-flex;align-items:center;gap:.45em;padding:.25em .75em;background:var(--b);color:var(--t);font-weight:800;text-transform:uppercase;white-space:nowrap;border-radius:3px;line-height:1.3}
+.tier .mod{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--t);color:var(--b);font-size:.62em}
+.trow{display:flex;margin:3px 0;font-weight:800;text-transform:uppercase}
+.trow .lbl{flex:1;background:var(--b);color:var(--t);padding:6px 10px;text-align:center}
+.trow .cnt{width:56px;background:var(--x);color:#000;padding:6px 0;text-align:center}
+.trow[data-tier]{cursor:pointer}.trow.on{outline:3px solid var(--color-pc-button-bg);outline-offset:1px}
+.trow.sm .lbl,.trow.sm .cnt{padding:3px 8px;font-size:.78em}.trow.sm .cnt{width:44px}
+
+/* ---- Tarjetas, barras y listas del panel lateral ---- */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.cards.c3{grid-template-columns:repeat(3,1fr)}
+.card{background:#eef3fb;border-radius:6px;padding:12px 6px;text-align:center;min-width:0}
+.card b{display:block;font-size:1.55em;color:var(--color-pc-button-bg);line-height:1.25;overflow-wrap:anywhere}
+.card small{font-size:.68em;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 12px}
+.stack i{display:block}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;margin:10px 0 4px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:.8em;font-weight:700}
+.bars span{display:block;background:var(--color-pc-button-bg);border-radius:3px 3px 0 0;margin-top:3px;min-height:2px}
+.bars small{font-weight:400;opacity:.8;margin-top:4px}
+.mini{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--color-border)}
+.mini img{width:84px;height:38px;object-fit:cover;border-radius:3px;flex:none}
+.mini span{font-size:.8em;min-width:0}.mini b{display:block;font-size:1.05em}
+.player{display:flex;gap:10px;align-items:center;padding:10px;background:#e6eeff;border-left:4px solid var(--color-pc-button-bg);font-weight:700;margin-top:10px}
+.player i{margin-left:auto;font-style:normal;font-weight:400;font-size:.8em}
+.tlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid var(--color-border);font-size:.9em}
+.hl li{display:flex;gap:8px;font-size:.85em;padding:3px 0}.hl li b{color:var(--color-pc-button-bg);width:1.6em}
+.right .button{margin-top:8px}
+
+/* ---- Miniaturas ---- */
+.thumb{background-size:cover;background-color:#1b1b1b}
+.cards.c1{grid-template-columns:1fr}
+
+/* ---- Stats Viewer (estructura estilo captura) ---- */
+.sv{padding:20px 24px}
+.sv-top{text-align:center;font-size:2em;margin:6px 0 14px;padding-bottom:14px;border-bottom:1px solid var(--color-border)}
+.sv-top span{font-weight:300;opacity:.6}.sv-top em{font-style:normal}
+.sv-body{display:grid;grid-template-columns:330px 1fr;gap:26px;align-items:start}
+.sv-search{display:flex;align-items:center;gap:10px;border:2px solid #555;border-radius:3px;padding:8px 10px;margin-bottom:8px}
+.sv-search input{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;outline:0}
+.sv-search i{opacity:.75}#pclr{cursor:pointer}
+#plist{list-style:none;margin:0;padding:6px;border:1px solid #555;border-radius:3px;max-height:640px;overflow:auto}
+#plist li{display:flex;align-items:center;gap:6px;padding:7px 6px;cursor:pointer;font-size:.95em;border-radius:3px}
+#plist li:hover,#plist li.on{background:rgba(120,160,255,.18)}
+#plist li b{font-weight:800}#plist li i{font-size:.8em;opacity:.7;margin-left:4px}
+.flag{height:16px;width:auto;border-radius:2px;vertical-align:middle}
+.sv-head{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px}
+.sv-head h1{margin:0;font-size:2em}.sv-head .flag{height:26px}
+.sv-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 30px;text-align:center;margin-bottom:26px}
+.sv-grid h3{margin:0 0 4px;font-size:1.3em;font-weight:800}.sv-grid span{opacity:.85}
+.sv-title{text-align:center;font-size:1.4em;font-weight:800;margin:0 0 8px}
+.sv-done{text-align:center;line-height:1.7;margin:0;opacity:.9}
+.sv-done a{color:inherit}.sv-done a.b{font-weight:800}.sv-done a.g{opacity:.55;font-style:italic}
+.sv-done a:hover{color:var(--color-pc-button-bg)}
+@media (max-width:900px){.sv-body{grid-template-columns:1fr}#plist{max-height:260px}}
+
+/* ---- Página de nivel: título centrado, vídeo y rejilla de datos alineada ---- */
+.lvtitle{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}
+.lvtitle .arr{flex:0 0 56px;text-align:center}.lvtitle .arr a{display:inline-block;padding:6px 10px}
+.lvtitle .nm{text-align:center}
+.vidwrap{display:block;width:100%;max-width:760px;margin:18px auto}
+.vidwrap iframe{width:100%;border:0;display:block}
+.vidlocal{position:relative;border-radius:4px;overflow:hidden}
+.vidlocal i{position:absolute;inset:0;margin:auto;width:72px;height:72px;line-height:72px;text-align:center;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:28px;padding-left:4px;box-sizing:border-box}
+.lvinfo{display:flex;flex-wrap:wrap;justify-content:center;row-gap:20px;padding-top:18px;padding-bottom:20px}
+.lvcell{flex:0 0 25%;box-sizing:border-box;padding:0 6px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;min-width:0}
+.lvcell b{font-size:.9em}
+.lvcell span{min-height:2em;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+@media (max-width:700px){.lvcell{flex-basis:50%}}
+.small-info b{font-weight:800}
+
+/* =====================================================================
+   MODO OSCURO + COLOR ACENTO
+   Para cambiar el morado: modifica --accent (y sus variantes hover/click).
+   ===================================================================== */
+:root{
+  --accent:#aa42f5; --accent-hover:#9231e0; --accent-click:#7a26c2;
+  --page-bg:#12161f;
+
+  --color-bg:#232a3a;
+  --color-text:#dde3ee;
+  --color-text-accent:#ffffff;
+  --color-border:#39435a;
+  --color-border-broken:#5b667f;
+  --color-link:#c98dff;
+  --color-link-dark:#c98dff;
+
+  --color-pc-button-bg:var(--accent);
+  --color-pc-button-bg-hover:var(--accent-hover);
+  --color-pc-button-bg-click:var(--accent-click);
+  --color-pc-button-text:#fff;
+  --color-pc-button-text-click:#eee;
+
+  --color-unobstrusive-button-bg:var(--color-bg);
+  --color-unobstrusive-button-bg-hover:#2f384d;
+  --color-unobstrusive-button-bg-click:#3a455e;
+  --color-unobstrusive-button-text:var(--color-text);
+  --color-unobstrusive-button-text-click:#fff;
+  color-scheme:dark;
+}
+html,body{background:var(--page-bg)}
+header nav{border-bottom:1px solid var(--color-border)}
+.fade{border-color:#3b455c;box-shadow:0 0 20px rgba(0,0,0,.35)}
+.panel h1,.panel h2,.panel h3,h1,h2,h3{color:var(--color-text-accent)}
+.panel h2 a,.panel h1 a{color:inherit}
+a.link,.panel a:not(.button){color:inherit}
+.sv-done a,.hl li a{color:inherit}
+q{color:#c4cbda}
+.search{border-color:#6b7690}
+.search input,input[type=text]{background:transparent;color:var(--color-text)}
+::placeholder{color:#8993a8}
+.card{background:#2c3549}
+.card b{color:var(--accent)}
+.card b a{color:var(--accent)}
+.bars span{background:var(--accent)}
+.hl li b{color:var(--accent)}
+.sv-search{border-color:#6b7690}
+#plist{border-color:#4a556e}
+#plist li:hover,#plist li.on{background:rgba(170,66,245,.22)}
+.sv-done a:hover,.panel h2 a:hover,.nav-item:hover{color:#d9a8ff}
+.sv-grid span{opacity:.9}
+.mini{border-bottom-color:var(--color-border)}
+.tlist li{border-bottom-color:var(--color-border)}
+.thumb{background-color:#0d1017}
+.player{background:#2c3549}
+footer{background:#0d1017}
+
+/* ---- Páginas anchas (Stats, Rating, Stats Viewer): sin panel lateral ---- */
+body.wide .left{max-width:100%;min-width:100%}body.wide .right{display:none}
+.sv-done a.x{font-style:italic;font-weight:400}
+
+/* ---- Página Stats ---- */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:start}
+.stats-grid .span2{grid-column:1/-1}
+.stats-grid .panel{margin:20px 0}
+.stats-grid .cards.c3{gap:14px}.stats-grid .card{padding:20px 10px}.stats-grid .card b{font-size:1.9em}.stats-grid .card b a{color:var(--accent)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px 18px;margin-top:10px}
+.tcell{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:1.05em}.tcell b{font-size:1.5em}
+.yh{list-style:none;margin:6px 0 0;padding:0}
+.yh li{display:flex;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid var(--color-border);font-size:1.05em}.yh li:last-child{border:0}
+.yh a{font-weight:700}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 26px}
+.lgrid .mini img{width:120px;height:54px}.lgrid .mini span{font-size:.95em}
+.hl{list-style:none;margin:6px 0 0;padding:0}.hl li{font-size:1.05em;padding:7px 0;border-bottom:1px solid var(--color-border)}.hl li:last-child{border:0}.hl li b{width:1.8em;font-size:1.1em}
+@media (max-width:900px){.stats-grid{grid-template-columns:1fr}}
+
+/* ---- Página Rating ---- */
+.rate-note{opacity:.75;margin:0}
+.rate-info{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;min-width:0;flex:1;padding:6px 0 6px 28px;text-align:left}
+.rate-info h2{margin:0;font-size:1.9em;text-align:left}
+.rate-stats{display:flex;flex-wrap:wrap;gap:12px 34px;align-items:flex-end}
+.rate-stats div{display:flex;flex-direction:column;gap:3px}
+.rate-stats b{font-size:.78em;text-transform:uppercase;letter-spacing:.07em;opacity:.8}
+.rate-stats span{font-size:1.5em;font-weight:700}
+.rate-stats .final{margin-left:auto}.rate-stats .final span{color:var(--accent);font-size:2.1em;line-height:1}
+@media (max-width:767px){.rate-info{padding:14px 0 0}.rate-stats .final{margin-left:0}}
+
+/* ---- Chandelure fijo en el hueco izquierdo (nunca se mueve, en todas las páginas) ---- */
+.chandy{--cw:1072px;position:fixed;z-index:1;pointer-events:none;top:52%;left:calc((100vw - var(--cw)) / 4);width:min(calc((100vw - var(--cw)) / 2 - 56px), 340px);transform:translate(-50%,-50%);display:none}
+.chandy>div{aspect-ratio:475/496;overflow:hidden;position:relative}
+.chandy img{display:block;width:105.26%;max-width:none;margin:-0.42% 0 0 -3.16%}
+@media (min-width:1250px){.chandy{display:block}}
+@media (min-width:1400px){.chandy{--cw:1360px}}
+
+/* ---- Rating v2: nota del nivel en medio y números grandes ---- */
+.rate-info{display:flex;flex-direction:column;justify-content:space-between;gap:14px;align-self:stretch;min-width:0;flex:1;padding:4px 0 4px 28px;text-align:left}
+.rate-info h2{margin:0;font-size:2em;text-align:left}
+.rate-q{display:block;margin:0;font-style:italic;opacity:.85;line-height:1.5;font-size:1.02em}
+.rate-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:stretch}
+.rate-stats div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#2c3549;border-radius:6px;padding:16px 8px;min-width:0}
+.rate-stats b{font-size:.8em;text-transform:uppercase;letter-spacing:.09em;opacity:.8}
+.rate-stats span{font-size:2.9em;font-weight:800;line-height:1}
+.rate-stats .final{margin-left:0;background:rgba(170,66,245,.18);box-shadow:inset 0 0 0 2px var(--accent)}
+.rate-stats .final span{color:var(--accent);font-size:3.4em}
+@media (max-width:767px){.rate-info{padding:14px 0 0}.rate-stats{grid-template-columns:1fr 1fr}.rate-stats span{font-size:2.4em}}
+
+/* ---- Página de nivel: espaciado uniforme entre líneas y texto ---- */
+.lvhead{padding:10px 0 18px}
+.lvhead .lvtitle{margin:0 0 8px}
+.lvhead h3{margin:0}
+.lvquote{padding:18px 14px}
+.lvquote q{display:block;line-height:1.55}
+.lvinfo{padding:22px 0}
+
+/* ---- Stats: últimas completaciones en lista vertical, banner en su proporción ---- */
+.lvlist{display:flex;flex-direction:column}
+.lrow{display:flex;align-items:center;gap:22px;padding:14px 0;border-bottom:1px solid var(--color-border)}
+.lrow:last-child{border-bottom:0}
+.lrow img{width:min(340px,42%);height:auto;border-radius:4px;flex:none;display:block}
+.lrow span{display:flex;flex-direction:column;gap:5px;min-width:0}
+.lrow b{font-size:1.2em}.lrow small{font-size:.95em;opacity:.8}
+@media (max-width:600px){.lrow{flex-direction:column;align-items:flex-start}.lrow img{width:100%}}
+
+/* =====================================================================
+   VERSIÓN MÓVIL / TABLET
+   ===================================================================== */
+.thumb,.completed .thumb{box-shadow:none!important}   /* sin degradado: que el banner se vea entero también en móvil */
+
+/* Menú en dos filas cuando no cabe en una (título arriba, 4 apartados abajo) */
+@media (max-width:900px){
+  header nav{height:auto;flex-direction:column;flex-wrap:nowrap;font-size:1em}
+  header nav .nav-group,header nav .nav-group-right{width:100%;margin:0}
+  header nav .nav-icon{justify-content:center;font-size:1.05em;padding:10px 8px 4px;letter-spacing:.03em}
+  header nav .nav-group-right{display:flex;justify-content:stretch}
+  header nav .nav-item{flex:1;height:44px;padding:0 4px;font-size:.78em;margin:0}
+  .content{padding-top:98px}
+}
+
+@media (max-width:767px){
+  .panel{margin:16px 8px;padding:16px}
+  .panel.big{padding:14px}
+  .panel.big h2{font-size:1.45em}
+
+  /* Página de nivel */
+  .lvtitle .arr{flex-basis:40px}
+  .lvcell:first-child{flex-basis:100%}
+  .lvinfo{row-gap:16px}
+
+  /* Rating: gameplay/deco/song en una fila y la nota final debajo, a todo el ancho */
+  .rate-info{gap:12px}
+  .rate-info h2{font-size:1.5em}
+  .rate-stats{grid-template-columns:repeat(3,1fr);gap:8px}
+  .rate-stats div{padding:12px 4px}
+  .rate-stats span{font-size:2.2em}
+  .rate-stats b{font-size:.68em;letter-spacing:.05em}
+  .rate-stats .final{grid-column:1/-1;flex-direction:row;gap:14px;padding:10px}
+  .rate-stats .final span{font-size:2.6em}
+
+  /* Stats */
+  .stats-grid .panel{margin:12px 0}
+  .stats-grid .card{padding:14px 6px}.stats-grid .card b{font-size:1.25em}
+  .tcell{font-size:1em}
+  .lrow{gap:14px;padding:12px 0;flex-direction:row;align-items:center}
+  .lrow img{width:46%}.lrow b{font-size:1em}.lrow small{font-size:.85em}
+
+  /* Stats viewer */
+  .sv{padding:14px}
+  .sv-top{font-size:1.45em}
+  .sv-head h1{font-size:1.6em}
+  .sv-grid{gap:16px 10px}.sv-grid h3{font-size:1.05em}
+  .sv-title{font-size:1.25em}
+  .sv-done{line-height:1.6;font-size:.95em}
+}
+@media (max-width:1071px){
+  /* En la lista, bienvenida y buscador arriba (en móvil el buscador al final no sirve de nada) */
+  body.is-list .right{order:-1}
+  body.is-list .right .panel{margin:16px 8px 0}
+  body.is-list .right{flex-flow:column;justify-content:flex-start}
+}
+@media (max-width:900px){header nav .nav-item{white-space:nowrap;font-size:.72em}}
+@media (max-width:1071px){body.is-list .right{align-items:stretch}body.is-list .right .panel{width:auto}}
+@media (max-width:767px){.panel.big .demon-info{padding-top:14px}.panel.big .demon-byline{padding-left:0}}
+@media (max-width:900px){header nav .nav-item{font-size:.68em}}
+@media (max-width:767px){.stats-grid{padding:0 8px}}
