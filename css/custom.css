@@ -279,3 +279,37 @@ body.wide .left{max-width:100%;min-width:100%}body.wide .right{display:none}
 @media (max-width:767px){.panel.big .demon-info{padding-top:14px}.panel.big .demon-byline{padding-left:0}}
 @media (max-width:900px){header nav .nav-item{font-size:.68em}}
 @media (max-width:767px){.stats-grid{padding:0 8px}}
+
+/* ---- Página Changelog: mensajes estilo Discord, separados por líneas ---- */
+.cl-list{margin-top:14px;border-top:1px solid var(--color-border)}
+.cl-msg{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto 40px;grid-template-areas:"av text sep date slot" ". more more more more";align-items:center;column-gap:20px;padding:22px 0;text-align:left}
+.cl-msg:not(:last-child){border-bottom:1px solid var(--color-border)}
+.cl-av{grid-area:av;width:72px;height:72px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #2c3549}
+.cl-text{grid-area:text;margin:0;font-size:1.03em;line-height:1.55}
+.cl-text a,.cl-text b{font-weight:700}.cl-text a:hover{color:var(--accent)}
+.cl-sep{grid-area:sep;align-self:stretch;width:1px;background:#4a5268}
+.cl-date{grid-area:date;font-size:.85em;opacity:.75;white-space:nowrap}
+.cl-slot{grid-area:slot;display:flex;justify-content:center}
+.cl-toggle{display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;background:none;border:1px solid #4a5268;border-radius:50%;color:inherit;cursor:pointer}
+.cl-toggle:hover,.cl-toggle:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.cl-toggle i{font-size:.8em;transition:transform .25s}
+.cl-msg.open .cl-toggle i{transform:rotate(180deg)}
+.cl-more{grid-area:more;display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .25s ease,visibility .25s}
+.cl-more>div{overflow:hidden;min-height:0}
+.cl-msg.open .cl-more{grid-template-rows:1fr;visibility:visible}
+.cl-more p{margin:16px 0 0;padding:14px 18px;background:#2c3549;border-left:3px solid var(--accent);border-radius:0 6px 6px 0;font-size:.95em;line-height:1.6}
+.cl-more b{display:block;margin-bottom:6px;font-size:.75em;letter-spacing:.09em;text-transform:uppercase;opacity:.75}
+@media (max-width:640px){
+  .cl-msg{grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"av text text" ". date slot" "more more more";column-gap:14px;row-gap:10px;align-items:start;padding:18px 0}
+  .cl-av{width:56px;height:56px}
+  .cl-text{font-size:.98em}
+  .cl-sep{display:none}
+  .cl-date,.cl-slot{align-self:center}
+  .cl-more p{margin-top:2px}
+}
+/* ---- Menú: con 5 apartados hay que apretar un poco en pantallas medianas ---- */
+@media (max-width:1250px){header nav .nav-icon{font-size:15px;white-space:nowrap}header nav .nav-item{padding-left:10px;padding-right:10px;font-size:13px}}
+@media (max-width:900px){header nav .nav-icon{font-size:13px}header nav .nav-item{padding-left:7px;padding-right:7px;font-size:11px}}
+@media (max-width:700px){header nav .nav-icon{display:none}header nav .nav-group{margin:0 auto}}
+@media (max-width:480px){header nav .nav-item{padding-left:6px;padding-right:6px;font-size:10px;letter-spacing:0}}
+@media (max-width:360px){header nav .nav-item{padding-left:4px;padding-right:4px;font-size:9px}}

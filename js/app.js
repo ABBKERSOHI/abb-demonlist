@@ -86,7 +86,7 @@ function detail(l) {
 }
 
 function listSide() {
-  return panel('Welcome', `<p>${esc(PROFILE.welcome)}</p><div class="flex"><a class="button blue hover" href="#/stats">Open the stats</a></div>`)
+  return panel('Welcome', `<p>${esc(PROFILE.welcome)}</p><div class="flex"><a class="button blue hover" href="#/stats">Open Abb's stats</a></div>`)
     + `<section class="panel fade" style="text-align:left"><div class="search"><input type="text" id="q" placeholder="Search level…" value="${esc(query)}"></div></section>`;
 }
 
@@ -121,6 +121,28 @@ function ratingPage() {
     </div></section>` : '').join('');
   return `<section class="panel fade"><h1 class="sv-top" style="margin-bottom:6px">Rating</h1><p class="rate-note">Rating = Gameplay ${w('gameplay')} + Deco ${w('deco')} + Song ${w('song')}</p></section>${rows}`;
 }
+
+/* ---------- Página CHANGELOG (estilo canal "changelog" del Discord de Pointercrate) ---------- */
+const clName = n => { const l = find(n); return l ? `<a href="#/${l.rank}">${esc(n)}</a>` : `<b>${esc(n)}</b>`; };
+function clText(e) {
+  const push = e.pushes ? ` This pushes ${clName(e.pushes)} into the ${esc(e.into || 'Extended')} List.` : '';
+  if (e.type === 'swap') return `${clName(e.a)} and ${clName(e.b)} have been swapped on the List, with ${clName(e.a)} now above at #${e.posA}, and ${clName(e.b)} below at #${e.posB}.${push}`;
+  const ab = [e.above && `above ${clName(e.above)}`, e.below && `below ${clName(e.below)}`].filter(Boolean).join(' and ');
+  const head = {added: `placed at #${e.to}`, raised: `raised from #${e.from} to #${e.to}`, lowered: `lowered from #${e.from} to #${e.to}`}[e.type];
+  return `${clName(e.level)} has been ${head} on the List${ab ? ', ' + ab : ''}.${push}`;
+}
+const clDate = e => { const [y, m, d] = e.date.split('-'); return `${d}/${m}/${y.slice(2)}${e.time ? ', ' + e.time : ''}`; };
+function changelogPage() {
+  return `<section class="panel fade"><h1 class="sv-top" style="margin-bottom:6px">Changelog</h1><p class="rate-note">Every change made to the list, newest first.</p>
+    <div class="cl-list">${CHANGELOG.map((e, i) => `<article class="cl-msg"><img class="cl-av" src="img/avatar.jpg" alt="Abb"><p class="cl-text">${clText(e)}</p><span class="cl-sep"></span><time class="cl-date">${clDate(e)}</time>
+      <span class="cl-slot">${e.explanation ? `<button type="button" class="cl-toggle" aria-expanded="false" aria-controls="cl-x${i}" aria-label="Show explanation of the change" title="Explanation of the change"><i class="fa fa-chevron-down"></i></button>` : ''}</span>
+      ${e.explanation ? `<div class="cl-more" id="cl-x${i}"><div><p><b>Explanation of the change</b>${esc(e.explanation)}</p></div></div>` : ''}</article>`).join('')}</div></section>`;
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.cl-toggle'); if (!btn) return;
+  const open = btn.closest('.cl-msg').classList.toggle('open');
+  btn.setAttribute('aria-expanded', open); btn.setAttribute('aria-label', (open ? 'Hide' : 'Show') + ' explanation of the change');
+});
 
 /* ---------- Stats Viewer (lista de jugadores a la izquierda, perfil a la derecha) ---------- */
 const MAIN = typeof MAIN_LIMIT === 'number' ? MAIN_LIMIT : 50;
@@ -161,14 +183,14 @@ function statsView() {
 
 function render() {
   const s = calc(), route = location.hash, r = route.replace('#/', ''), l = LEVELS.find(x => x.rank === parseInt(r));
-  const page = ['stats', 'rating', 'viewer'].includes(r) ? r : l ? 'level' : 'list', wide = page !== 'list' && page !== 'level';
+  const page = ['stats', 'rating', 'viewer', 'changelog'].includes(r) ? r : l ? 'level' : 'list', wide = page !== 'list' && page !== 'level';
   document.body.classList.toggle('wide', wide);
   document.body.classList.toggle('is-list', page === 'list');
-  $('#main').innerHTML = page === 'stats' ? statsPage(s) : page === 'rating' ? ratingPage() : page === 'viewer' ? statsView() : l ? detail(l) : overview();
+  $('#main').innerHTML = page === 'stats' ? statsPage(s) : page === 'rating' ? ratingPage() : page === 'viewer' ? statsView() : page === 'changelog' ? changelogPage() : l ? detail(l) : overview();
   $('#side').innerHTML = wide ? '' : listSide();
   watch();
   document.querySelectorAll('nav [data-r]').forEach(a => a.classList.toggle('active', a.dataset.r === (page === 'level' ? 'list' : page)));
-  const names = {stats: 'Stats', rating: 'Rating', viewer: 'Stats Viewer'};
+  const names = {stats: "Abb's Stats", rating: 'Rating', viewer: 'Stats Viewer', changelog: 'Changelog'};
   document.title = (page === 'level' ? `#${l.rank} ${l.name}` : names[page] || "Abb's Extreme Demonlist") + (page === 'list' ? '' : " · Abb's Demonlist");
   const q = $('#q'); if (q) q.oninput = e => { query = e.target.value.toLowerCase(); if (route.length > 2) location.hash = '#/'; else { $('#main').innerHTML = overview(); watch(); } };
   const pq = $('#pq'); if (pq) {
