@@ -74,6 +74,7 @@ const RATINGS = [
   {level: "Karma", gameplay: 10, deco: 4, song: 8},
   {level: "Sigma Interface", gameplay: 8, deco: 8, song: 10},
   {level: "Misty Mountains", gameplay: 5, deco: 3, song: 9},
+  {level: "Niwa", gameplay: 2, deco: 7, song: 9},
   {level: "Gravity", gameplay: 10, deco: 10, song: 10},
   {level: "Chroma II", gameplay: 8, deco: 8, song: 9},
   {level: "Bloodbath", gameplay: 7, deco: 5, song: 9},
