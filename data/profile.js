@@ -58,4 +58,9 @@ const PLAYERS = [
     "arctic lights", "Sonic wave", "Delta Interface", "Bausha vortex", "chroma ii", "betrayal of fate", "Bloodbath", "sigma interface","aftermath",
    "Cataclysm", "nowdead", "red world rebirth", "niwa", "acu", "redworld"
   ]},
+  {name: "Neutrark", tag: "HOLA", country: "es", levels: [
+    "arctic lights", "wasureta", "chroma ii", "milo", "infinite inversion", "gravity", "moment", "untitled",
+    "annihilation nation", "nowdead", "napalm", "zettabyte", "voided", "cataclysm", "misty mountains",
+    "niwa", "troll level", "acu", "the super hotdog", "rauchkamer"
+  ]},
 ];

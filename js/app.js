@@ -52,8 +52,6 @@ function calc() {
 }
 const card = (v, k) => `<div class="card"><b>${v}</b><small>${k}</small></div>`;
 const panel = (t, h) => `<section class="panel fade" style="text-align:left"><h2 class="underlined pad">${t}</h2>${h}</section>`;
-const yearBars = s => { const mx = Math.max(...s.years.map(o => o.list.length));
-  return `<div class="bars">${s.years.map(o => `<div>${o.list.length}<span style="height:${o.list.length / mx * 85}%"></span><small>${o.y}</small></div>`).join('')}</div>`; };
 let query = '', picked = '', last = '';
 
 function overview() {
@@ -96,12 +94,13 @@ function statsPage(s) {
   const hardest = LEVELS[0], recent = s.latest[0];
   const yh = s.years.map(o => { const h = o.list.length ? o.list.reduce((a, b) => b.rank < a.rank ? b : a) : null;
     return `<li><b>${o.y}</b><span>${h ? `<a href="#/${h.rank}">${esc(h.name)}</a>` : '&mdash;'}</span></li>`; }).join('');
+  const yc = s.years.map(o => `<li><b>${o.y}</b><span>${o.list.length}</span></li>`).join('');
   const hl = Object.entries(PROFILE.highlights || {}).map(([t, names]) => panel(t, `<ol class="hl">${names.map((n, i) => { const l = find(n);
     return `<li><b>${i + 1}</b>${l ? `<a href="#/${l.rank}">${esc(l.name)}</a>` : esc(n)}</li>`; }).join('')}</ol>`)).join('');
   return `<div class="stats-grid">
-    <div class="span2">${panel('Overview', `<div class="cards c3">${card(LEVELS.length, 'Total completed')}${card(`<a href="#/${hardest.rank}">${esc(hardest.name)}</a>`, 'Hardest demon')}${card(recent ? `<a href="#/${recent.rank}">${esc(recent.name)}</a>` : '&mdash;', 'Most recent completion')}</div>`)}</div>
-    <div class="span2">${panel('Tier breakdown', `<div class="tgrid">${act.map(([n, c]) => `<div class="tcell">${tier(n)}<b>${c}</b></div>`).join('')}</div>`)}</div>
-    ${panel('Levels per year', yearBars(s))}
+    <div class="span2">${panel('Overview', `<div class="cards c3">${card(LEVELS.length, 'Levels beaten')}${card(`<a href="#/${hardest.rank}">${esc(hardest.name)}</a>`, 'Hardest demon')}${card(recent ? `<a href="#/${recent.rank}">${esc(recent.name)}</a>` : '&mdash;', 'Most recent completion')}</div>`)}</div>
+    <div class="span2">${panel('Tier breakdown', `<ul class="yh">${act.map(([n, c]) => `<li>${tier(n)}<b>${c}</b></li>`).join('')}</ul>`)}</div>
+    ${panel('Levels per year', `<ul class="yh">${yc}</ul>`)}
     ${panel('Yearly hardest', `<ul class="yh">${yh}</ul>`)}
     <div class="span2">${panel('Latest completions', `<div class="lvlist">${s.latest.slice(0, 6).map(l => `<a class="lrow" href="#/${l.rank}"><img src="${l.img}" alt="${esc(l.name)}"><span><b>#${l.rank} ${esc(l.name)}</b><small>${date(l.date)}</small></span></a>`).join('')}</div>`)}</div>
     ${hl}
