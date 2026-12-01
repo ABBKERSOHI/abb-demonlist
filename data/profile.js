@@ -54,4 +54,8 @@ const PLAYERS = [
     "arctic lights", "eternal moment", "omega", "wasureta", "Sonic wave", "Erebus", "Chromatic haze", "Delta Interface", "aesthetic", "distraught",
     "Black blizzard", "chroma ii", "blade of justice", "Bloodbath", "moment", "untitled", "aftermath", "Cataclysm", "niwa", "troll level", "acu", "red world"
   ]},
+  {name: "Zesorque", tag: "HOLA", country: "es", levels: [
+    "arctic lights", "Sonic wave", "Delta Interface", "Bausha vortex", "chroma ii", "betrayal of fate", "Bloodbath", "sigma interface","aftermath",
+   "Cataclysm", "nowdead", "red world rebirth", "niwa", "acu", "redworld"
+  ]},
 ];
