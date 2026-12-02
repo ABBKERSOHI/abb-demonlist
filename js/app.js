@@ -80,7 +80,16 @@ function detail(l) {
     <h3>#${l.rank} on the list</h3></div>
     ${l.notes ? `<div class="underlined lvquote"><q>${esc(l.notes)}</q></div>` : ''}${video}
     <div class="underlined lvinfo" id="level-info">${info.map(([k, v]) => `<div class="lvcell"><b>${k}</b><span>${v}</span></div>`).join('')}</div>
-    <div class="flex" style="margin-top:15px"><a class="button blue hover" href="#/">Back to the list</a></div></section>`;
+    <div class="flex" style="margin-top:15px"><a class="button blue hover" href="#/">Back to the list</a></div></section>${records(l)}`;
+}
+
+/* Records: jugadores que han pasado este nivel (los datos salen de PLAYERS en data/profile.js) */
+function records(l) {
+  const who = players().filter(p => p.list.includes(l));
+  const rows = who.map(p => `<li>${flag(p.country)}<span>${label(p)}</span></li>`).join('');
+  return `<section class="panel fade rec"><h2 class="underlined pad">Records</h2>
+    <p class="rec-note">${who.length} ${who.length === 1 ? 'player has' : 'players have'} beaten this level</p>
+    ${rows ? `<ul class="rec-list">${rows}</ul>` : '<p class="rec-note">No records yet! Be the first to achieve one!</p>'}</section>`;
 }
 
 function listSide() {
@@ -102,7 +111,7 @@ function statsPage(s) {
     <div class="span2">${panel('Tier breakdown', `<ul class="yh">${act.map(([n, c]) => `<li>${tier(n)}<b>${c}</b></li>`).join('')}</ul>`)}</div>
     ${panel('Levels per year', `<ul class="yh">${yc}</ul>`)}
     ${panel('Yearly hardest', `<ul class="yh">${yh}</ul>`)}
-    <div class="span2">${panel('Latest completions', `<div class="lvlist">${s.latest.slice(0, 6).map(l => `<a class="lrow" href="#/${l.rank}"><img src="${l.img}" alt="${esc(l.name)}"><span><b>#${l.rank} ${esc(l.name)}</b><small>${date(l.date)}</small></span></a>`).join('')}</div>`)}</div>
+    <div class="span2">${panel('Latest completions', `<div class="lvlist">${s.latest.slice(0, 6).map(l => `<a class="lrow" href="#/${l.rank}"><div class="thumb ratio-16-9" ${thumbAttrs(l)}></div><span><b>#${l.rank} ${esc(l.name)}</b><small>${date(l.date)}</small></span></a>`).join('')}</div>`)}</div>
     ${hl}
   </div>`;
 }

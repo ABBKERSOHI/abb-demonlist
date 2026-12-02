@@ -211,10 +211,10 @@ body.wide .left{max-width:100%;min-width:100%}body.wide .right{display:none}
 .lvlist{display:flex;flex-direction:column}
 .lrow{display:flex;align-items:center;gap:22px;padding:14px 0;border-bottom:1px solid var(--color-border)}
 .lrow:last-child{border-bottom:0}
-.lrow img{width:min(340px,42%);height:auto;border-radius:4px;flex:none;display:block}
+.lrow .thumb{width:min(340px,42%);border-radius:4px;flex:none;background-size:cover;background-color:#1b2130}
 .lrow span{display:flex;flex-direction:column;gap:5px;min-width:0}
 .lrow b{font-size:1.2em}.lrow small{font-size:.95em;opacity:.8}
-@media (max-width:600px){.lrow{flex-direction:column;align-items:flex-start}.lrow img{width:100%}}
+@media (max-width:600px){.lrow{flex-direction:column;align-items:flex-start}.lrow .thumb{width:100%}}
 
 /* =====================================================================
    VERSIÓN MÓVIL / TABLET
@@ -255,7 +255,7 @@ body.wide .left{max-width:100%;min-width:100%}body.wide .right{display:none}
   .stats-grid .panel{margin:12px 0}
   .stats-grid .card{padding:14px 6px}.stats-grid .card b{font-size:1.25em}
   .lrow{gap:14px;padding:12px 0;flex-direction:row;align-items:center}
-  .lrow img{width:46%}.lrow b{font-size:1em}.lrow small{font-size:.85em}
+  .lrow .thumb{width:46%}.lrow b{font-size:1em}.lrow small{font-size:.85em}
 
   /* Stats viewer */
   .sv{padding:14px}
@@ -311,3 +311,10 @@ body.wide .left{max-width:100%;min-width:100%}body.wide .right{display:none}
 @media (max-width:700px){header nav .nav-icon{display:none}header nav .nav-group{margin:0 auto}}
 @media (max-width:480px){header nav .nav-item{padding-left:6px;padding-right:6px;font-size:10px;letter-spacing:0}}
 @media (max-width:360px){header nav .nav-item{padding-left:4px;padding-right:4px;font-size:9px}}
+
+/* Records de cada nivel */
+.rec-note{text-align:center;font-weight:600;opacity:.85;margin:10px 0 14px}
+.rec-list{list-style:none;margin:0 auto;padding:0;max-width:640px}
+.rec-list li{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 10px;font-weight:700;font-size:1.05em}
+.rec-list li:nth-child(odd){background:rgba(0,0,0,.18)}.rec-list li:nth-child(even){background:rgba(255,255,255,.04)}
+.rec-list .flag{height:20px}
