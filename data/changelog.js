@@ -18,6 +18,12 @@
 //                  "This pushes X into the Extended List."  (con  into: "Legacy"  se cambia el nombre de la lista).
 //   explanation -> texto largo. Si lo pones, el anuncio muestra una flecha que despliega "Explanation of the change".
 const CHANGELOG = [
+  {date: "2026-12-02", type: "raised", level: "Summer Sky", from: 32, to: 22, above: "Berserk",  below: "Hyper Liminal",
+    explanation: "We came to the conclusion that it was time to finally rise Summer Sky, as the level was deemed by many to be EXTREMELY underrated. The level is now placed above Berserk and below Hyper Liminal, as the levels there are very similar in difficulty as the overall opinions we've got from players."
+  },
+  {date: "2026-12-02", type: "lowered", level: "Minions", from: 60, to: 69, above: "Neferrous",  below: "Troll Level",
+    explanation: "A deep dive into Minions made it clear that 75%+ of the difficulty of this level is just at the last ship, where the chokepoint that makes the level so hard is located. The rest of the level is very VERY easy, so a level with this kind of chokepoint could be beaten in arround 5 attempts by someone who is very skill-based, so it was decided to lower it to a more accurate placement. This placement being just arround Trol  l Level and Neferrous, as the levels there AND UNDER could easily be considered insane demons by some players"
+  },
   {date: "2026-12-01", type: "lowered", level: "Cloud", from: 21, to: 24, above: "Bausha Vortex",  below: "Berserk",
     explanation: "One of the main factors for Cloud's initial placement was the horrendous balancing the level has combined with its skill-based nature + the experience that came with it, looking at it now and analyzing the levels near it, its 100% not close to Black Blizzard. After that, we studied more levels that were placed under Cloud, the level lost against Hyper Liminal and Berserk, for it to win against CHROMA II and mystic."
   },
