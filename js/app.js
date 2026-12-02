@@ -5,6 +5,9 @@ LEVELS.forEach((l, i) => l.rank = i + 1);
    Al añadir/quitar niveles se recalculan todos solos. */
 const CURVE = typeof POINTS_CURVE === 'number' ? POINTS_CURVE : 1.3;
 LEVELS.forEach(l => l.points = Math.pow(LEVELS.length - l.rank + 1, CURVE));
+/* LATEST COMPLETIONS (Stats): cuántos niveles se muestran siempre, los más recientes por fecha.
+   Al añadir uno nuevo, el más antiguo de la lista sale solo. */
+const LATEST_COUNT = 5;
 const pf = n => n.toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '—').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -111,7 +114,7 @@ function statsPage(s) {
     <div class="span2">${panel('Tier breakdown', `<ul class="yh">${act.map(([n, c]) => `<li>${tier(n)}<b>${c}</b></li>`).join('')}</ul>`)}</div>
     ${panel('Levels per year', `<ul class="yh">${yc}</ul>`)}
     ${panel('Yearly hardest', `<ul class="yh">${yh}</ul>`)}
-    <div class="span2">${panel('Latest completions', `<div class="lvlist">${s.latest.slice(0, 6).map(l => `<a class="lrow" href="#/${l.rank}"><div class="thumb ratio-16-9" ${thumbAttrs(l)}></div><span><b>#${l.rank} ${esc(l.name)}</b><small>${date(l.date)}</small></span></a>`).join('')}</div>`)}</div>
+    <div class="span2">${panel('Latest completions', `<div class="lvlist">${s.latest.slice(0, LATEST_COUNT).map(l => `<a class="lrow" href="#/${l.rank}"><div class="thumb ratio-16-9" ${thumbAttrs(l)}></div><span><b>#${l.rank} ${esc(l.name)}</b><small>${date(l.date)}</small></span></a>`).join('')}</div>`)}</div>
     ${hl}
   </div>`;
 }

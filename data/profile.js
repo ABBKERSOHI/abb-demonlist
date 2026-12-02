@@ -33,7 +33,7 @@ const POINTS_CURVE = 1.1;
 // Si una vez metido el nivel no aparece, revisa que esté escrito igual que en data/levels.js.
 const PLAYERS = [
   {name: "ABB", tag: "KRSH", country: "es", levels: [
-    "X84", "Ghoul", "Storming Summit", "Arctic Lights", "Eternal Moment", "Omega", "Wasureta",
+    "X84", "Sunset Sandstorm", "Ghoul", "Storming Summit", "Arctic Lights", "Eternal Moment", "Omega", "Wasureta",
     "Tapwreck", "Sonic Wave", "Erebus", "Chromatic Haze", "Xronier", "Killbot", "Falling",
     "Delta Interface", "Diamond Disco", "Aesthetic", "Distraught", "Quantum Processing",
     "Black Blizzard", "Cloud", "Hyper Liminal", "Berserk", "Bausha Vortex", "Chroma II",

@@ -18,6 +18,7 @@
 //                  "This pushes X into the Extended List."  (con  into: "Legacy"  se cambia el nombre de la lista).
 //   explanation -> texto largo. Si lo pones, el anuncio muestra una flecha que despliega "Explanation of the change".
 const CHANGELOG = [
+  {date: "2026-12-02", type: "added", level: "Sunset Sandstorm", to: 8, above: "Tapwreck",  below: "Wasureta", pushes: "Eternal"},
   {date: "2026-12-01", type: "lowered", level: "Cloud", from: 21, to: 24, above: "Bausha Vortex",  below: "Berserk",
     explanation: "One of the main factors for Cloud's initial placement was the horrendous balancing the level has combined with its skill-based nature + the experience that came with it, looking at it now and analyzing the levels near it, its 100% not close to Black Blizzard. After that, we studied more levels that were placed under Cloud, the level lost against Hyper Liminal and Berserk, for it to win against CHROMA II and mystic."
   },
