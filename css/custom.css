@@ -318,11 +318,3 @@ body.wide .left{max-width:100%;min-width:100%}body.wide .right{display:none}
 .rec-list li{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 10px;font-weight:700;font-size:1.05em}
 .rec-list li:nth-child(odd){background:rgba(0,0,0,.18)}.rec-list li:nth-child(even){background:rgba(255,255,255,.04)}
 .rec-list .flag{height:20px}
-
-/* Página My profile */
-.pf{display:flex;flex-direction:column;gap:16px;max-width:420px;margin:18px auto 0;text-align:left}
-.pf label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9em}
-.pf input{background:rgba(0,0,0,.25);color:inherit;border:1px solid var(--color-border);border-radius:4px;padding:10px 12px;font:inherit;font-weight:600}
-.pf input:focus{outline:2px solid var(--accent);outline-offset:1px}
-.pf-c{display:flex;align-items:center;gap:12px}.pf-c input{width:90px}
-.pf-btns{gap:12px;margin-top:6px;flex-wrap:wrap}

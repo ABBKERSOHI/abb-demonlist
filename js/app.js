@@ -153,50 +153,6 @@ document.addEventListener('click', e => {
   btn.setAttribute('aria-expanded', open); btn.setAttribute('aria-label', (open ? 'Hide' : 'Show') + ' explanation of the change');
 });
 
-
-/* ---------- Página PROFILE (login con Discord + edición del perfil propio) ---------- */
-const profilePage = () => `<section class="panel fade" id="prof"><h1 class="sv-top" style="margin-bottom:6px">My profile</h1><div id="profbody"><p class="rate-note">Loading&hellip;</p></div></section>`;
-async function initProfile() {
-  const box = $('#profbody'); if (!box) return;
-  if (!sb) { box.innerHTML = '<p class="rate-note">Login is not available right now.</p>'; return; }
-  const {data: {session}} = await sb.auth.getSession();
-  if (!$('#profbody')) return;
-  if (!session) {
-    box.innerHTML = `<p class="rate-note">Log in with Discord to edit your profile in the Stats Viewer.</p><div class="flex" style="margin-top:14px"><button type="button" class="button blue hover" id="login">Log in with Discord</button></div>`;
-    $('#login').onclick = () => { try { localStorage.setItem('abb_login', '1'); } catch (e) {}
-      sb.auth.signInWithOAuth({provider: 'discord', options: {redirectTo: location.origin + location.pathname}}); };
-    return;
-  }
-  const user = session.user, meta = user.user_metadata || {};
-  const {data: me, error} = await sb.from('players').select('id,name,tag,country').eq('auth_user_id', user.id).maybeSingle();
-  if (!$('#profbody')) return;
-  if (error) { box.innerHTML = `<p class="rate-note">Could not load your profile (${esc(error.message)}).</p>`; return; }
-  const v = me || {name: meta.full_name || meta.name || meta.user_name || '', tag: '', country: ''};
-  box.innerHTML = `<p class="rate-note">${me ? 'Edit how you appear in the Stats Viewer.' : "You don't have a profile yet. Create one below. If you are already in the Stats Viewer, ask an admin to link your account instead."}</p>
-    <form class="pf" id="pf"><label>Name<input name="name" maxlength="32" required value="${esc(v.name ?? '')}"></label>
-      <label>Tag (optional)<input name="tag" maxlength="12" placeholder="e.g. HOLA" value="${esc(v.tag ?? '')}"></label>
-      <label>Country (2 letters, optional)<span class="pf-c"><input name="country" maxlength="2" placeholder="es" value="${esc(v.country ?? '')}"><span id="pf-flag">${flag(v.country)}</span></span></label>
-      <div class="flex pf-btns"><button type="submit" class="button blue hover">${me ? 'Save changes' : 'Create profile'}</button><button type="button" class="button hover" id="logout">Log out</button></div>
-      <p class="rate-note" id="pf-msg" role="status"></p></form>`;
-  const f = $('#pf'), msg = t => { $('#pf-msg').textContent = t; };
-  f.country.oninput = () => { $('#pf-flag').innerHTML = /^[a-z]{2}$/i.test(f.country.value) ? flag(f.country.value) : ''; };
-  $('#logout').onclick = async () => { await sb.auth.signOut(); location.hash = '#/'; render(); };
-  f.onsubmit = async e => {
-    e.preventDefault();
-    const row = {name: f.name.value.trim(), tag: f.tag.value.trim().replace(/[\[\]]/g, '') || null, country: f.country.value.trim().toLowerCase() || null};
-    if (!row.name) return msg('Please write a name.');
-    if (row.country && !/^[a-z]{2}$/.test(row.country)) return msg('Country must be a 2-letter code like "es".');
-    msg('Saving…');
-    const q = me ? sb.from('players').update(row).eq('id', me.id).select('id').single() : sb.from('players').insert({...row, auth_user_id: user.id}).select('id').single();
-    const {data, error: err} = await q;
-    if (err) return msg('Could not save: ' + err.message);
-    const mine = PLAYERS.find(p => p.id === data.id);
-    if (mine) Object.assign(mine, {name: row.name, tag: row.tag || '', country: row.country || ''});
-    else PLAYERS.push({id: data.id, uid: user.id, name: row.name, tag: row.tag || '', country: row.country || '', levels: []});
-    msg('Saved! ✔'); setTimeout(initProfile, 600);
-  };
-}
-
 /* ---------- Stats Viewer (lista de jugadores a la izquierda, perfil a la derecha) ---------- */
 const MAIN = typeof MAIN_LIMIT === 'number' ? MAIN_LIMIT : 50;
 const isMain = l => l.rank <= MAIN;
@@ -236,15 +192,14 @@ function statsView() {
 
 function render() {
   const s = calc(), route = location.hash, r = route.replace('#/', ''), l = LEVELS.find(x => x.rank === parseInt(r));
-  const page = ['stats', 'rating', 'viewer', 'changelog', 'profile'].includes(r) ? r : l ? 'level' : 'list', wide = page !== 'list' && page !== 'level';
+  const page = ['stats', 'rating', 'viewer', 'changelog'].includes(r) ? r : l ? 'level' : 'list', wide = page !== 'list' && page !== 'level';
   document.body.classList.toggle('wide', wide);
   document.body.classList.toggle('is-list', page === 'list');
-  $('#main').innerHTML = page === 'stats' ? statsPage(s) : page === 'rating' ? ratingPage() : page === 'viewer' ? statsView() : page === 'changelog' ? changelogPage() : page === 'profile' ? profilePage() : l ? detail(l) : overview();
+  $('#main').innerHTML = page === 'stats' ? statsPage(s) : page === 'rating' ? ratingPage() : page === 'viewer' ? statsView() : page === 'changelog' ? changelogPage() : l ? detail(l) : overview();
   $('#side').innerHTML = wide ? '' : listSide();
   watch();
-  if (page === 'profile') initProfile();
   document.querySelectorAll('nav [data-r]').forEach(a => a.classList.toggle('active', a.dataset.r === (page === 'level' ? 'list' : page)));
-  const names = {stats: "Abb's Stats", rating: 'Rating', viewer: 'Stats Viewer', changelog: 'Changelog', profile: 'My profile'};
+  const names = {stats: "Abb's Stats", rating: 'Rating', viewer: 'Stats Viewer', changelog: 'Changelog'};
   document.title = (page === 'level' ? `#${l.rank} ${l.name}` : names[page] || "Abb's Extreme Demonlist") + (page === 'list' ? '' : " · Abb's Demonlist");
   const q = $('#q'); if (q) q.oninput = e => { query = e.target.value.toLowerCase(); if (route.length > 2) location.hash = '#/'; else { $('#main').innerHTML = overview(); watch(); } };
   const pq = $('#pq'); if (pq) {

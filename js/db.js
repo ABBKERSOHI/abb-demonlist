@@ -29,7 +29,7 @@ async function loadFromSupabase() {
     attempts: l.attempts !== null && l.attempts !== '' && !isNaN(l.attempts) ? Number(l.attempts) : l.attempts,
     worstDeath: l.worst_death, enjoyment: l.enjoyment, luck: l.luck, recommend: l.recommend, type: l.type,
     balance: l.balance, video: l.video, notes: l.notes, img: l.img}));
-  const players = pl.map(p => ({id: p.id, uid: p.auth_user_id, name: p.name, tag: p.tag || '', country: p.country || '',
+  const players = pl.map(p => ({name: p.name, tag: p.tag || '', country: p.country || '',
     levels: co.filter(c => c.player_id === p.id).map(c => nameById[c.level_id]).filter(Boolean)}));
   /* LEVELS y PLAYERS son const: se rellenan "por dentro" en vez de reasignarlos */
   LEVELS.splice(0, LEVELS.length, ...levels);
@@ -39,7 +39,5 @@ async function loadFromSupabase() {
 (async () => {
   try { await loadFromSupabase(); console.info('Datos cargados desde Supabase'); }
   catch (e) { console.warn('Supabase no disponible, se usan los archivos de data/:', e.message); }
-  /* auth.js (login) y después app.js, siempre en este orden */
-  const load = src => new Promise(ok => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.body.appendChild(s); });
-  await load('js/auth.js'); await load('js/app.js');
+  const s = document.createElement('script'); s.src = 'js/app.js'; document.body.appendChild(s);
 })();
