@@ -139,6 +139,7 @@ function clText(e) {
   const push = e.pushes ? ` This pushes ${clName(e.pushes)} into the ${esc(e.into || 'Extended')} List.` : '';
   if (e.type === 'swap') return `${clName(e.a)} and ${clName(e.b)} have been swapped on the List, with ${clName(e.a)} now above at #${e.posA}, and ${clName(e.b)} below at #${e.posB}.${push}`;
   const ab = [e.above && `above ${clName(e.above)}`, e.below && `below ${clName(e.below)}`].filter(Boolean).join(' and ');
+  if (e.type === 'removed') return `${clName(e.level)} has been removed from the List (it was #${e.from}${ab ? ', ' + ab : ''}).${e.brings ? ` This moves ${clName(e.brings)} up into the ${esc(e.into || 'Main')} List.` : ''}`;
   const head = {added: `placed at #${e.to}`, raised: `raised from #${e.from} to #${e.to}`, lowered: `lowered from #${e.from} to #${e.to}`}[e.type];
   const hardest = e.type === 'added' && e.to === 1 ? ', making this the hardest level beaten by ABB' : '';
   return `${clName(e.level)} has been ${head} on the List${ab ? ', ' + ab : ''}${hardest}.${push}`;

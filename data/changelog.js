@@ -9,6 +9,8 @@
 //   raised  -> sube puestos:  { date, type: "raised",  level, from, to, above, below }
 //   lowered -> baja puestos:  { date, type: "lowered", level, from, to, above, below }
 //   swap    -> intercambio:   { date, type: "swap",    a, posA, b, posB }   (a queda por encima de b)
+//   removed -> nivel eliminado: { date, type: "removed", level, from, above, below }   (from = puesto que tenía; above/below = los niveles entre los que estaba)
+//                 opcional: brings: "Nivel"  -> añade "This moves X up into the Main List." (el nivel que sube de la Extended a la Main)
 //
 //   from / to / posA / posB -> puestos (números).  above = nivel que queda justo DEBAJO en el ranking (el más fácil),
 //   below = nivel que queda justo ENCIMA (el más difícil). Si no hay uno de los dos (primer o último puesto), bórralo.
@@ -18,6 +20,7 @@
 //                  "This pushes X into the Extended List."  (con  into: "Legacy"  se cambia el nombre de la lista).
 //   explanation -> texto largo. Si lo pones, el anuncio muestra una flecha que despliega "Explanation of the change".
 const CHANGELOG = [
+  {date: "2026-12-06", type: "added", level: "Artificial Ascent", to: 14, above: "Xronier", below: "Killbot", pushes: "Aftermath"},
   {date: "2026-12-04", type: "added", level: "Galaxy Gas", to: 45, above: "Untitled",  below: "Protoflicker", pushes: "Playing Possum"},
   {date: "2026-12-02", type: "added", level: "Sunset Sandstorm", to: 8, above: "Tapwreck",  below: "Wasureta", pushes: "Eternal"},
   {date: "2026-12-01", type: "lowered", level: "Cloud", from: 21, to: 24, above: "Bausha Vortex",  below: "Berserk",
