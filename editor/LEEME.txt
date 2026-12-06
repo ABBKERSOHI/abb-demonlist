@@ -1,0 +1,57 @@
+ABB'S DEMONLIST EDITOR
+======================
+
+Programa con ventana propia para editar la web sin tocar codigo.
+
+COMO ABRIRLO
+  Opcion A (recomendada): "Demonlist Editor.exe"
+    - Ejecuta UNA vez "Crear EXE.bat" (necesita internet, tarda unos minutos).
+      Crea "Demonlist Editor.exe" junto a index.html.
+    - Desde entonces, doble clic en "Demonlist Editor.exe". No usa tu navegador
+      (solo el motor WebView2 que ya trae Windows 10/11) y se conecta solo a la carpeta.
+    - Si Windows avisa "Windows protegio su PC": "Mas informacion" y "Ejecutar de todas formas".
+    - Las mejoras del editor (editor.html) NO exigen volver a crear el .exe.
+  Opcion B (provisional): "Abrir Editor.bat"
+    - Abre el editor en una ventana de Microsoft Edge o Google Chrome.
+    - La primera vez hay que elegir la carpeta de la web y aceptar "Ver archivos" y "Editar archivos".
+    - En este modo no esta disponible el boton de Git (solo la carpeta para subir a mano).
+
+MENU
+  NIVELES
+    Anadir nivel      Datos + puesto + rating + jugadores + anuncio del Changelog, en un paso.
+    Eliminar nivel    Lo quita del ranking y, a eleccion, de jugadores, rating y paneles; anuncio y banner opcionales.
+    Mover nivel       Sube/baja un nivel o intercambia dos; crea el anuncio (raised/lowered/swap) y avisa si cruza Main/Extended.
+    Editar nivel      Cambia cualquier dato, el nombre (con todas sus referencias) y el banner.
+  DATOS
+    Rating            Tabla con las notas de gameplay/deco/song de todos los niveles.
+    Jugadores         Crear, editar y eliminar jugadores y marcar los niveles que han pasado (con puntuacion en vivo).
+    Abb's Stats       Paneles "Top 5 ..." (crear, borrar, reordenar, cambiar niveles).
+    Changelog         Corregir o borrar anuncios y crear entradas manuales.
+    Ajustes           Mensaje de bienvenida, curva de puntos, niveles de la Main List y pesos del rating.
+  REVISAR
+    Revisor de datos  Busca nombres que no coinciden, banners que faltan, fechas/notas raras... y arregla lo seguro con un clic.
+    Unificar valores  Cambia un valor (p. ej. de "luck" o "type") en todos los niveles a la vez.
+  COPIAS
+    Copias de seguridad  Restaurar cualquier copia anterior, borrar copias viejas.
+    Publicar cambios     Muestra que archivos han cambiado desde la ultima subida a GitHub.
+                         - Sin Git: prepara una carpeta lista para arrastrar a GitHub (Add file > Upload files).
+                         - Con el .exe y Git instalado: sube a GitHub con un boton (commit + push) y trae cambios (pull).
+                         La primera vez pulsa "Marcar como ya publicado" si lo que tienes ya esta en GitHub.
+
+SEGURIDAD
+  - Antes de cada cambio guarda una copia en editor\backups\(fecha_hora).
+  - "Deshacer ultima operacion" restaura los archivos (y el banner borrado / quita el subido).
+  - Cada cambio se comprueba antes de escribirse; si algo no cuadra no se modifica nada.
+  - No modifica nada hasta que pulsas el boton de aplicar o guardar.
+  - Solo toca: data\levels.js, data\profile.js, data\rating.js, data\changelog.js
+    y los banners de img\levels (y la carpeta editor\).
+  - Si alguien cambia los archivos fuera del editor (otra persona, Git), aparece un aviso para recargar.
+  - Despues de cada cambio, recarga la web con F5.
+
+ANUNCIOS DE "NIVEL ELIMINADO"
+  Para que el Changelog de la web los muestre hace falta el js\app.js actualizado
+  (incluido en este paquete). Si tu app.js es mas antiguo, el editor desactiva esa casilla.
+
+NOTAS
+  - La carpeta editor\backups, editor\para-subir y editor\published.json son locales (ya estan en editor\.gitignore).
+  - La carpeta "editor" y los .exe/.bat no son necesarios para que la web funcione: no hace falta subirlos al hosting.

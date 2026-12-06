@@ -32,20 +32,7 @@ const POINTS_CURVE = 1.1;
 // QUITAR UN NIVEL A UN JUGADOR: borra su nombre de la lista.
 // Si una vez metido el nivel no aparece, revisa que esté escrito igual que en data/levels.js.
 const PLAYERS = [
-  {name: "ABB", tag: "KRSH", country: "es", levels: [
-    "Artificial Ascent", "X84", "Galaxy Gas", "Sunset Sandstorm", "Ghoul", "Storming Summit", "Arctic Lights", "Eternal Moment", "Omega", "Wasureta",
-    "Tapwreck", "Sonic Wave", "Erebus", "Chromatic Haze", "Xronier", "Killbot", "Falling",
-    "Delta Interface", "Diamond Disco", "Aesthetic", "Distraught", "Quantum Processing",
-    "Black Blizzard", "Cloud", "Hyper Liminal", "Berserk", "Bausha Vortex", "Chroma II",
-    "Mystic", "Necrocide", "Milo", "Rash", "Wild Rose", "Darkened", "Summer Sky", "OneAttempt",
-    "Blade of Justice", "Artifice", "Infinite Inversion", "Betrayal of Fate", "Bloodbath",
-    "Ecstasy", "Elixir", "Gravity", "Moment", "Untitled", "Angel", "Protoflicker", "Karma",
-    "Sigma Interface", "Aftermath", "Playing Possum", "Eternal", "To the Blue Moon",
-    "Annihilation Nation", "Novalis", "Concaved Memories", "Warios Gold Mine", "Morning Vibe",
-    "Nowdead", "Napalm", "Red World Rebirth", "Minions", "Zettabyte", "Stratus", "Voided",
-    "UltraSans", "Hidden in the Sand", "Cataclysm", "Misty Mountains", "Niwa", "Troll Level",
-    "Neferrous", "Acu", "The Super Hotdog", "Through the Decay", "Red World", "Rauchkamer"
-  ]},
+  {name: "ABB", tag: "KRSH", country: "es"},
   {name: "JustCheesy", tag: "Mikan", country: "es", levels: [
     "Storming Summit", "Black Blizzard", "Rash", "Betrayal of Fate", "Playing Possum", "To the Blue Moon",
     "Annihilation Nation", "Zettabyte", "Hidden in the Sand", "Troll Level", "Acu"
@@ -74,6 +61,6 @@ const PLAYERS = [
 
   {name: "Samule", tag: "HOLA", country: "es", levels: [
     "Storming Summit", "Wasureta", "Rash", "Bloodbath", "Gravity", "Moment", "Untitled", "Sigma Interface", "Nowdead",
-    "Napalm", "Cataclysm", "Niwa", "Acu", "Rauchkammer"
+    "Napalm", "Cataclysm", "Niwa", "Acu", "Rauchkamer"
   ]},
 ];

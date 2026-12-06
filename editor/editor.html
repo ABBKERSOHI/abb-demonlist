@@ -1,0 +1,2506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abb's Demonlist Editor</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat:300,400,600,700,800">
+<style>
+/* ===== Mismo lenguaje visual que la web (pointercrate + tema oscuro de Abb) ===== */
+:root{
+  --accent:#aa42f5;--accent-hover:#9231e0;--accent-click:#7a26c2;
+  --page-bg:#12161f;--bg:#232a3a;--card:#2c3549;--text:#dde3ee;--text-accent:#fff;
+  --border:#39435a;--border-broken:#5b667f;--dash:#3b455c;--muted:#9aa5bd;--link:#c98dff;
+  --white-hover:#2f384d;--white-click:#3a455e;
+  --red:#ff003c;--red-hover:#ff2457;--red-click:#f21347;
+  --ok:#68bf0b;--ok-border:#a8ff93;--warn:#e0e37b;--err:#f77e39;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--page-bg);color:var(--text);font:15px/1.5 Montserrat,"Segoe UI",system-ui,sans-serif}
+h1,h2,h3{color:var(--text-accent);text-align:center;margin:.5em 0}
+h1{font-size:2.2em;margin:.6em 0}h2{font-size:1.4em}h3{font-size:1em}
+a{color:inherit}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+
+/* --- cabecera (igual que la web) --- */
+header.top{position:fixed;top:0;left:0;right:0;height:70px;background:var(--bg);border-bottom:1px solid var(--border);z-index:60;display:flex;align-items:stretch;padding:0 12px 0 20px}
+.brand{display:flex;align-items:center;font-size:1.6em;font-weight:600;letter-spacing:.04em;white-space:nowrap}
+.brand small{font-size:.5em;margin-left:12px;padding:3px 9px;background:var(--accent);color:#fff;letter-spacing:.08em;font-weight:700}
+nav.tabs{display:flex;margin-left:auto}
+.nav-item{height:60px;align-self:flex-end;display:flex;align-items:center;padding:5px 20px;font-size:1.05em;font-weight:600;cursor:pointer;position:relative;user-select:none;background:var(--bg);color:var(--text);text-decoration:none;letter-spacing:.01em}
+.nav-item:hover{background:var(--white-hover);color:#d9a8ff}
+.nav-item.active{background:var(--white-hover);box-shadow:inset 0 -4px 0 var(--accent)}
+.conn{display:flex;align-items:center;gap:12px;margin-left:16px;font-size:.8em;color:var(--muted);white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--err);margin-right:7px}.dot.on{background:var(--ok)}
+main.wrap{padding:90px 20px 40px;max-width:1220px;margin:0 auto}
+@media(max-width:1000px){header.top{height:auto;flex-wrap:wrap}.brand{padding:10px 0}nav.tabs{margin-left:0;width:100%}.nav-item{height:46px}main.wrap{padding-top:130px}}
+
+/* --- paneles --- */
+.panel{background:var(--bg);padding:20px;margin:0 0 20px;position:relative;border:1px dashed var(--dash);box-shadow:0 0 20px rgba(0,0,0,.35)}
+.panel>h2:first-child{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.panel p.hint,.hint{color:var(--muted);font-size:.8em;margin:6px 0 0;line-height:1.45}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.cols>aside{position:sticky;top:90px}
+@media(max-width:1000px){.cols{grid-template-columns:1fr}.cols>aside{position:static}}
+
+/* --- botones --- */
+.button{padding:10px 20px;text-align:center;border:none;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:8px;font:inherit;font-weight:500;color:var(--text)}
+.button.blue{background:var(--accent);color:#fff}
+.button.blue:hover:not(:disabled){background:var(--accent-hover);box-shadow:5px 5px 20px 0 rgba(0,0,0,.5)}
+.button.blue:active:not(:disabled){background:var(--accent-click);color:#eee}
+.button.white{background:var(--card);border:1px solid var(--border)}
+.button.white:hover:not(:disabled){background:var(--white-hover);box-shadow:5px 5px 20px 0 rgba(0,0,0,.5)}
+.button.white:active:not(:disabled){background:var(--white-click);color:#fff}
+.button.red{background:var(--red);color:#fff}
+.button.red:hover:not(:disabled){background:var(--red-hover);box-shadow:5px 5px 20px 0 rgba(0,0,0,.5)}
+.button.red:active:not(:disabled){background:var(--red-click)}
+.button:disabled{cursor:not-allowed;opacity:.4}
+.button.sm{padding:5px 12px;font-size:.85em}
+.button.icon{padding:7px 10px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}.btnrow>.button{flex:1}
+.ico svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+/* --- formularios --- */
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 16px}
+.row.r2{grid-template-columns:1fr 1fr}.row.r1{grid-template-columns:1fr}
+@media(max-width:700px){.row.r2{grid-template-columns:1fr}}
+.fi{display:flex;flex-direction:column;margin:8px 0}
+.fi>span{font-style:italic;font-size:.85em;color:#aab3c7;margin:2px 0}
+.fi>span b{color:var(--err);font-style:normal}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{background:transparent;color:var(--text);border:1px solid var(--border-broken);border-radius:0;height:2.3em;padding:0 8px;font:inherit;width:100%;min-width:0}
+select{background:var(--bg)}option{background:var(--bg);color:var(--text)}
+textarea{height:auto;min-height:4.8em;padding:6px 8px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+input.bad{border-color:var(--red)}
+::placeholder{color:#8993a8}
+input[readonly]{opacity:.8}
+input[type=checkbox],input[type=radio]{-webkit-appearance:none;appearance:none;width:1.2em;height:1.2em;border:1px solid var(--border-broken);background:transparent;display:inline-grid;place-content:center;margin:0;cursor:pointer;flex:none}
+input[type=radio]{border-radius:50%}
+input[type=checkbox]:checked,input[type=radio]:checked{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:checked::after{content:"";width:.28em;height:.58em;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+input[type=radio]:checked::after{content:"";width:.45em;height:.45em;border-radius:50%;background:#fff}
+input:disabled{cursor:not-allowed;opacity:.45}
+label.cb{display:flex;align-items:center;gap:10px;padding:5px 0;cursor:pointer}
+label.cb.dis{opacity:.5;cursor:not-allowed}
+label.cb small{color:var(--muted)}
+.inline{display:flex;gap:8px;align-items:center}
+input[type=file]{font:inherit;color:var(--text);max-width:100%}
+input[type=file]::file-selector-button{background:var(--card);border:1px solid var(--border);color:var(--text);padding:6px 12px;margin-right:10px;font:inherit;cursor:pointer}
+.imgprev{max-width:100%;max-height:96px;margin-top:8px;display:block;border:1px solid var(--border)}
+
+/* --- etiquetas de tier y fichas --- */
+.tier{display:inline-block;padding:4px 12px;font-weight:800;text-transform:uppercase;font-size:.78em;letter-spacing:.03em;white-space:nowrap}
+.card{background:var(--card);padding:12px 14px;margin:10px 0;border-left:4px solid var(--accent);font-size:.9em}
+.card b{color:#d9a8ff}
+.file{font-family:Consolas,"Courier New",monospace;font-size:.85em;background:#161b27;padding:1px 6px;border:1px solid var(--border);color:#cdd5e6}
+ul.kv{list-style:none;margin:6px 0 0;padding:0}
+ul.kv li{padding:9px 4px;border-bottom:1px solid var(--border);font-size:.92em}
+ul.kv li:last-child{border-bottom:0}
+ul.msg{list-style:none;margin:0 0 10px;padding:0}
+ul.msg li{padding:6px 10px;margin:4px 0;font-size:.88em;border-left:4px solid}
+ul.msg li.err{border-color:var(--err);background:rgba(247,126,57,.1)}
+ul.msg li.warn{border-color:var(--warn);background:rgba(224,227,123,.08)}
+
+/* --- lista de niveles (como #plist del Stats Viewer) --- */
+.search{display:flex;align-items:center;border:1px solid #6b7690;padding:0 4px}
+.search .ico{color:var(--text);margin:0 6px 0 8px;font-size:1.05em}
+.search input{border:0;margin:5px;flex:1;height:2em}
+.search input:focus{border:0}
+.plist{list-style:none;margin:10px 0 0;padding:0;border:1px solid #4a556e;max-height:360px;overflow-y:auto}
+.plist li{display:flex;align-items:center;gap:12px;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border)}
+.plist li:last-child{border-bottom:0}
+.plist li b{color:var(--accent);min-width:2.8em}
+.plist li:hover{background:rgba(170,66,245,.22)}
+.plist li.on{background:rgba(170,66,245,.35);box-shadow:inset 4px 0 0 var(--accent)}
+.plist li .tier{margin-left:auto;font-size:.68em;padding:3px 9px}
+.nb{list-style:none;margin:10px 0 0;padding:0;border:1px solid #4a556e}
+.nb li{display:flex;gap:12px;padding:6px 12px;border-bottom:1px solid var(--border);font-size:.9em}
+.nb li:last-child{border-bottom:0}
+.nb li b{color:var(--accent);min-width:2.8em}
+.nb li.new{background:var(--accent);color:#fff;font-weight:700}.nb li.new b{color:#fff}
+.nb li.gap{justify-content:center;color:var(--muted)}
+.lvhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.lvhead h3{font-size:1.5em;margin:0;text-align:left}
+
+/* --- paneles de Stats --- */
+.hlgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:start}
+@media(max-width:1000px){.hlgrid{grid-template-columns:1fr}}
+.hlhead{display:flex;gap:6px;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.hlhead input{font-weight:700;font-size:1.25em;text-align:center;border-color:transparent;height:2em}
+.hlhead input:hover{border-color:var(--border-broken)}
+.hlrow{display:flex;gap:5px;align-items:center;margin-bottom:6px}
+.hlrow .num{color:var(--accent);font-weight:700;min-width:1.8em;text-align:center;font-size:1.1em}
+.hlrow input{flex:1}
+.savebar{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--bg);border:1px solid var(--border);padding:12px 20px;margin-top:6px;box-shadow:0 -6px 20px rgba(0,0,0,.35)}
+.savebar .state{color:var(--muted)}.savebar .state.dirty{color:var(--warn)}
+.savebar .btnrow>.button{flex:0 0 auto}
+
+/* --- actividad, aviso y ventana de confirmación --- */
+.log{list-style:none;margin:0;padding:0;font-size:.85em}
+.log li{padding:6px 10px;margin:4px 0;border-left:4px solid var(--border-broken);color:#c4cbda}
+.log li.ok{border-color:var(--ok)}.log li.err{border-color:var(--err)}
+.log time{color:var(--muted);margin-right:10px}
+#toast{position:fixed;right:20px;bottom:20px;max-width:440px;background:var(--bg);border:1px dashed var(--dash);border-left:5px solid var(--accent);padding:14px 18px;box-shadow:0 0 20px rgba(0,0,0,.6);z-index:90;display:none;white-space:pre-line;font-size:.92em}
+#toast.ok{border-left-color:var(--ok)}#toast.err{border-left-color:var(--err)}
+.overlay{position:fixed;inset:0;background:rgba(8,10,15,.72);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{max-width:540px;width:100%;margin:0;max-height:88vh;overflow:auto}
+.modal p{margin:8px 0}.modal ul{margin:8px 0 8px 18px;padding:0}.modal li{margin:3px 0}
+.modal .btnrow{margin-top:18px}
+
+/* --- pantalla de conexión --- */
+.hero{max-width:640px;margin:20px auto 0;text-align:center}
+.hero ol{text-align:left;display:inline-block;margin:10px 0 18px;padding-left:22px}.hero li{margin:8px 0}
+.bigerr{border-left:4px solid var(--err);background:rgba(247,126,57,.1);padding:12px 14px;margin:14px 0;text-align:left;white-space:pre-line}
+
+/* --- menús desplegables de la cabecera (como los de pointercrate) --- */
+.nav-group{position:relative;display:flex;align-self:flex-end}
+.nav-item.has-drop::after{content:"";display:inline-block;border:4px solid transparent;border-top-color:currentColor;margin:7px 0 0 9px}
+.nav-group.on .nav-item{background:var(--white-hover);box-shadow:inset 0 -4px 0 var(--accent)}
+.drop{display:none;position:absolute;top:100%;left:0;min-width:100%;background:var(--bg);border:1px solid var(--border);border-top:0;box-shadow:0 7px 10px 1px rgba(0,0,0,.35);z-index:70}
+.nav-group:hover .drop,.nav-group:focus-within .drop{display:block}
+.drop a{display:block;padding:11px 22px;white-space:nowrap;cursor:pointer;font-weight:600;font-size:.95em;text-align:left;color:var(--text)}
+.drop a:hover{background:var(--white-hover);color:#d9a8ff}
+.drop a.on{color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.banner{position:fixed;top:70px;left:0;right:0;z-index:55;background:#3a2f12;border-bottom:1px solid var(--warn);padding:8px 20px;display:flex;gap:16px;align-items:center;justify-content:center;font-size:.9em}
+@media(max-width:1000px){.banner{top:120px}}
+.cols.l{grid-template-columns:360px minmax(0,1fr)}
+@media(max-width:1000px){.cols.l{grid-template-columns:1fr}}
+/* --- tablas y listas de edición --- */
+.tblwrap{margin-top:10px;overflow:auto;max-height:560px;border:1px solid #4a556e}
+table.tbl{border-collapse:collapse;width:100%;font-size:.92em}
+table.tbl th{position:sticky;top:0;background:var(--card);text-align:left;padding:8px 10px;font-size:.8em;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);z-index:1}
+table.tbl td{padding:5px 10px;border-top:1px solid var(--border);vertical-align:middle}
+table.tbl tr:hover td{background:rgba(170,66,245,.08)}
+table.tbl tr.off td{opacity:.45;text-decoration:line-through}
+table.tbl tr.chg td:first-child{box-shadow:inset 4px 0 0 var(--warn)}
+table.tbl tr.dang td:first-child{box-shadow:inset 4px 0 0 var(--err)}
+table.tbl input[type=number],table.tbl input[type=text]{height:2em;padding:0 6px}
+table.tbl input.n{width:5.2em}
+.chklist{border:1px solid #4a556e;max-height:340px;overflow-y:auto;padding:4px 10px}
+.chklist label.cb{padding:4px 0;border-bottom:1px solid var(--border)}
+.chklist label.cb:last-child{border-bottom:0}
+.chklist label.cb b{color:var(--accent);min-width:2.8em;display:inline-block}
+.chip{display:inline-block;padding:2px 9px;font-size:.72em;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:var(--card);border:1px solid var(--border);margin-right:8px}
+.chip.add{background:rgba(104,191,11,.18);border-color:var(--ok)}.chip.mod{background:rgba(224,227,123,.15);border-color:var(--warn)}.chip.del{background:rgba(255,0,60,.16);border-color:var(--red)}
+.entry{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--border)}
+.entry:last-child{border-bottom:0}
+.entry .when{min-width:7.2em;color:var(--muted);font-size:.85em;padding-top:3px}
+.entry .txt{flex:1;font-size:.92em}
+.entry .acts{display:flex;gap:6px}
+.issue{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin:6px 0;border-left:4px solid var(--border-broken);background:var(--card)}
+.issue.err{border-color:var(--red)}.issue.warn{border-color:var(--warn)}.issue.info{border-color:#5aa0ff}
+.issue .body{flex:1;font-size:.9em}.issue .body small{display:block;color:var(--muted)}
+.issue .acts{display:flex;gap:6px;flex-wrap:wrap}
+.sevhead{margin:18px 0 6px;font-size:.8em;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left}
+pre.console{background:#0d1017;border:1px solid var(--border);padding:12px;margin:12px 0 0;max-height:300px;overflow:auto;font:12px/1.5 Consolas,"Courier New",monospace;white-space:pre-wrap;color:#cdd5e6;min-height:3em}
+.bk{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--border)}
+.bk:last-child{border-bottom:0}.bk .info{flex:1;font-size:.9em}.bk .info small{display:block;color:var(--muted)}
+.diff{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:.88em}
+.diff span.k{color:var(--muted)}.diff s{color:var(--err)}.diff ins{color:var(--ok-border);text-decoration:none}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">ABB'S EXTREME DEMONLIST<small>EDITOR</small></div>
+  <nav class="tabs hidden" id="tabs">
+    <div class="nav-group" data-g="niveles"><a class="nav-item has-drop">NIVELES</a>
+      <div class="drop"><a data-tab="add">Añadir nivel</a><a data-tab="del">Eliminar nivel</a><a data-tab="move">Mover nivel</a><a data-tab="edit">Editar nivel</a></div></div>
+    <div class="nav-group" data-g="datos"><a class="nav-item has-drop">DATOS</a>
+      <div class="drop"><a data-tab="rating">Rating</a><a data-tab="players">Jugadores</a><a data-tab="stats">Abb's Stats</a><a data-tab="log">Changelog</a><a data-tab="settings">Ajustes</a></div></div>
+    <div class="nav-group" data-g="revisar"><a class="nav-item has-drop">REVISAR</a>
+      <div class="drop"><a data-tab="check">Revisor de datos</a><a data-tab="values">Unificar valores</a></div></div>
+    <div class="nav-group" data-g="guardar"><a class="nav-item has-drop">COPIAS</a>
+      <div class="drop"><a data-tab="backups">Copias de seguridad</a><a data-tab="publish">Publicar cambios</a></div></div>
+  </nav>
+  <div class="conn"><span><span class="dot" id="dot"></span><span id="connText">Sin conectar</span></span><button class="button white sm hidden" id="btnChange">Cambiar carpeta</button></div>
+</header>
+<div id="extBanner" class="banner hidden"><span>Los archivos de la web han cambiado fuera del editor (otra persona, Git...).</span><button class="button white sm" id="btnExtReload">Recargar datos</button></div>
+
+<main class="wrap">
+
+<!-- ============ PANTALLA DE CONEXIÓN ============ -->
+<section class="panel hero" id="hero">
+  <h2>Bienvenido</h2>
+  <p>Este programa modifica los archivos de la carpeta de la web por ti, sin tocar código.</p>
+  <div id="unsupported" class="bigerr hidden">Este navegador no permite editar archivos. Usa el programa <b>Demonlist Editor.exe</b>, o abre este archivo con Microsoft Edge o Google Chrome.</div>
+  <div id="errBox" class="bigerr hidden"></div>
+  <div id="pickHelp">
+    <ol>
+      <li>Pulsa <b>Elegir carpeta de la web</b>.</li>
+      <li>Selecciona la carpeta que contiene <b>index.html</b> y la carpeta <b>data</b> (normalmente <i>abb-demonlist-main</i>).</li>
+      <li>Cuando el navegador pregunte, pulsa <b>Ver archivos</b> y luego <b>Editar archivos</b>.</li>
+    </ol>
+    <div class="btnrow" style="justify-content:center">
+      <button class="button blue hover" id="btnPick" style="flex:0 0 auto">Elegir carpeta de la web</button>
+      <button class="button white hidden" id="btnReconnect" style="flex:0 0 auto"></button>
+    </div>
+  </div>
+  <p class="hint" style="margin-top:16px">Antes de cada cambio se guarda una copia de seguridad en <b>editor/backups</b> y puedes deshacer la última operación.</p>
+</section>
+
+<!-- ============ APLICACIÓN ============ -->
+<div id="app" class="hidden">
+
+<!-- ---------- AÑADIR NIVEL ---------- -->
+<div id="tab-add">
+<div class="cols">
+<div>
+
+  <section class="panel"><h2>Datos del nivel</h2>
+    <div class="row r2">
+      <label class="fi"><span>Nombre <b>*</b></span><input type="text" id="f_name" autocomplete="off" placeholder="Ej. Galaxy Gas"></label>
+      <label class="fi"><span>Tier <b>*</b></span>
+        <div class="inline"><select id="f_tier" style="flex:1"></select><select id="f_mod" style="width:80px"><option value="">—</option><option value="+">+</option><option value="-">−</option></select></div></label>
+    </div>
+    <div class="inline" style="margin:-2px 0 6px"><span class="tier" id="tierBadge"></span></div>
+    <div class="row">
+      <label class="fi"><span>Duración</span><input type="text" id="f_length" placeholder="1:23" autocomplete="off"></label>
+      <label class="fi"><span>Fecha completado</span><input type="date" id="f_date"></label>
+      <label class="fi"><span>Intentos</span><input type="number" id="f_attempts" min="0" step="1" placeholder="2194"></label>
+      <label class="fi"><span>Peor muerte</span><input type="text" id="f_worst" placeholder="96%" autocomplete="off"></label>
+      <label class="fi"><span>Disfrute (0-10)</span><input type="number" id="f_enjoy" min="0" max="10" step="0.5" placeholder="8"></label>
+    </div>
+    <div class="row">
+      <label class="fi"><span>Suerte</span><input type="text" id="f_luck" list="dl_luck" autocomplete="off" placeholder="Unlucky"></label>
+      <label class="fi"><span>Recomendación</span><input type="text" id="f_rec" list="dl_rec" autocomplete="off" placeholder="Recommended"></label>
+      <label class="fi"><span>Tipo</span><input type="text" id="f_type" list="dl_type" autocomplete="off" placeholder="Overall"></label>
+      <label class="fi"><span>Balance</span><input type="text" id="f_bal" list="dl_bal" autocomplete="off" placeholder="Last 1/4 - Ending"></label>
+    </div>
+    <div class="row r1">
+      <label class="fi"><span>Vídeo (enlace de YouTube)</span><input type="text" id="f_video" autocomplete="off" placeholder="https://youtu.be/XXXXXXXXXXX"></label>
+      <label class="fi"><span>Nota personal (sale como cita en la ficha del nivel)</span><textarea id="f_notes"></textarea></label>
+    </div>
+    <div class="fi"><span>Banner (imagen local de respaldo)</span>
+      <label class="cb"><input type="radio" name="imgmode" value="upload" checked> Subir imagen nueva</label>
+      <div id="imgUploadBox" style="padding-left:30px"><input type="file" id="f_imgfile" accept="image/*"><img class="imgprev hidden" id="imgPrev" alt=""><p class="hint">Recomendado: 453×105 px, como los demás banners.</p></div>
+      <label class="cb"><input type="radio" name="imgmode" value="reuse"> Reutilizar la imagen de otro nivel (provisional)</label>
+      <div id="imgReuseBox" class="hidden" style="padding-left:30px"><select id="f_imgreuse"></select></div>
+      <label class="cb"><input type="radio" name="imgmode" value="none"> Sin banner por ahora <small>(solo se usará la miniatura de YouTube)</small></label>
+    </div>
+  </section>
+
+  <section class="panel"><h2>Posición en la lista</h2>
+    <div class="row">
+      <label class="fi"><span>Puesto <b>*</b></span><input type="number" id="f_rank" min="1" step="1" placeholder="45"></label>
+      <label class="fi"><span>o justo ENCIMA de</span><input type="text" id="f_above" list="dl_levels" autocomplete="off" placeholder="nivel que quedará debajo"></label>
+      <label class="fi"><span>o justo DEBAJO de</span><input type="text" id="f_below" list="dl_levels" autocomplete="off" placeholder="nivel que quedará encima"></label>
+    </div>
+    <p class="hint">El #1 es el más difícil. Los niveles desde ese puesto hacia abajo bajan un puesto.</p>
+    <ul class="nb" id="neighbors"></ul>
+  </section>
+
+  <section class="panel"><h2>Rating</h2>
+    <label class="cb"><input type="checkbox" id="f_rate_on" checked> Valorar este nivel en la página Rating</label>
+    <div id="rateBox"><div class="row">
+      <label class="fi"><span>Gameplay (0-10)</span><input type="number" id="f_gp" min="0" max="10" step="0.5"></label>
+      <label class="fi"><span>Deco (0-10)</span><input type="number" id="f_deco" min="0" max="10" step="0.5"></label>
+      <label class="fi"><span>Song (0-10)</span><input type="number" id="f_song" min="0" max="10" step="0.5"></label>
+      <label class="fi"><span>Nota final</span><input type="text" id="f_rate_final" readonly></label>
+    </div><p class="hint" id="rateHint"></p></div>
+  </section>
+
+  <section class="panel"><h2>Jugadores que lo han pasado</h2>
+    <div id="players"></div>
+    <p class="hint">ABB viene marcado por defecto. Los puntos de cada jugador se calculan solos.</p>
+  </section>
+
+  <section class="panel"><h2>Changelog</h2>
+    <label class="cb"><input type="checkbox" id="f_cl_on" checked> Crear el anuncio en el Changelog</label>
+    <div id="clBox">
+      <div class="row"><label class="fi"><span>Fecha del anuncio</span><input type="date" id="f_cl_date"></label><label class="fi"><span>Hora (opcional)</span><input type="time" id="f_cl_time"></label></div>
+      <label class="cb" id="pushRow"><input type="checkbox" id="f_cl_push" checked><span id="pushText"></span></label>
+      <label class="fi"><span>Explicación (opcional, sale desplegable)</span><textarea id="f_cl_expl"></textarea></label>
+    </div>
+  </section>
+
+</div>
+<aside>
+  <section class="panel"><h2>Resumen</h2>
+    <div id="sumBody"></div>
+    <div class="btnrow"><button class="button blue hover" id="btnApply">Añadir nivel</button><button class="button white" id="btnClear">Limpiar</button></div>
+    <div class="btnrow" style="margin-top:10px"><button class="button white sm btn-undo" id="btnUndo">Deshacer última operación</button></div>
+  </section>
+</aside>
+</div>
+</div>
+
+<!-- ---------- ELIMINAR NIVEL ---------- -->
+<div id="tab-del" class="hidden">
+<div class="cols">
+<div>
+  <section class="panel"><h2>Nivel a eliminar</h2>
+    <div class="search"><span class="ico" id="icoSearch"></span><input type="text" id="d_search" placeholder="Buscar nivel..." autocomplete="off"></div>
+    <ul class="plist" id="d_list"></ul>
+  </section>
+  <section class="panel" id="d_panel"><h2>Qué se va a hacer</h2>
+    <div id="d_detail"></div>
+  </section>
+</div>
+<aside>
+  <section class="panel"><h2>Resumen</h2>
+    <div id="d_sum"></div>
+    <div class="btnrow"><button class="button red hover" id="btnDelete">Eliminar nivel</button></div>
+    <div class="btnrow" style="margin-top:10px"><button class="button white sm btn-undo" id="btnUndoD">Deshacer última operación</button></div>
+  </section>
+</aside>
+</div>
+</div>
+
+<!-- ---------- ABB'S STATS ---------- -->
+<div id="tab-stats" class="hidden">
+  <section class="panel"><h2>Paneles de Abb's Stats</h2>
+    <p class="hint" style="margin:0;text-align:center">Son los recuadros tipo «Top 5 favourite» de la página Stats. El orden de las filas es el puesto (la primera es el #1). Los nombres se autocompletan con los niveles de la lista; en rojo significa que no coincide con ningún nivel (en la web saldría sin enlace).<br>«Levels per year» y «Yearly hardest» se calculan solos a partir de las fechas de los niveles, no se editan aquí.</p>
+  </section>
+  <div class="hlgrid" id="hlGrid"></div>
+  <div class="btnrow" style="margin-top:0;margin-bottom:20px"><button class="button white" id="btnAddPanel"><span class="ico" id="icoPlusPanel"></span>Nuevo panel</button></div>
+  <div class="savebar"><span class="state" id="hlState">Sin cambios</span>
+    <div class="btnrow"><button class="button white btn-undo" id="btnUndoH">Deshacer última operación</button><button class="button white" id="btnHlDiscard">Descartar cambios</button><button class="button blue hover" id="btnHlSave">Guardar en la web</button></div></div>
+</div>
+
+
+<!-- ---------- MOVER NIVEL ---------- -->
+<div id="tab-move" class="hidden">
+<div class="cols">
+<div>
+  <section class="panel"><h2>Nivel a mover</h2><div id="m_pick"></div></section>
+  <section class="panel"><h2>Qué quieres hacer</h2>
+    <label class="cb"><input type="radio" name="mmode" value="move" checked> Mover a otro puesto</label>
+    <label class="cb"><input type="radio" name="mmode" value="swap"> Intercambiar con otro nivel</label>
+    <div id="m_moveBox">
+      <div class="row">
+        <label class="fi"><span>Nuevo puesto <b>*</b></span><input type="number" id="m_rank" min="1" step="1"></label>
+        <label class="fi"><span>o justo ENCIMA de</span><input type="text" id="m_above" list="dl_levels" autocomplete="off" placeholder="nivel que quedará debajo"></label>
+        <label class="fi"><span>o justo DEBAJO de</span><input type="text" id="m_below" list="dl_levels" autocomplete="off" placeholder="nivel que quedará encima"></label>
+      </div>
+      <ul class="nb" id="m_neighbors"></ul>
+    </div>
+    <div id="m_swapBox" class="hidden">
+      <label class="fi"><span>Intercambiar con <b>*</b></span><input type="text" id="m_other" list="dl_levels" autocomplete="off" placeholder="Nombre del otro nivel"></label>
+      <ul class="nb" id="m_swapView"></ul>
+    </div>
+  </section>
+  <section class="panel"><h2>Changelog</h2>
+    <label class="cb"><input type="checkbox" id="m_cl_on" checked> Crear el anuncio en el Changelog</label>
+    <div id="m_clBox">
+      <div class="row"><label class="fi"><span>Fecha del anuncio</span><input type="date" id="m_cl_date"></label><label class="fi"><span>Hora (opcional)</span><input type="time" id="m_cl_time"></label></div>
+      <label class="cb" id="m_pushRow"><input type="checkbox" id="m_cl_push" checked><span id="m_pushText"></span></label>
+      <label class="fi"><span>Explicación (opcional, sale desplegable)</span><textarea id="m_cl_expl"></textarea></label>
+    </div>
+  </section>
+</div>
+<aside>
+  <section class="panel"><h2>Resumen</h2>
+    <div id="m_sum"></div>
+    <div class="btnrow"><button class="button blue hover" id="btnMove">Mover nivel</button></div>
+    <div class="btnrow" style="margin-top:10px"><button class="button white sm btn-undo" id="btnUndoM">Deshacer última operación</button></div>
+  </section>
+</aside>
+</div>
+</div>
+
+<!-- ---------- EDITAR NIVEL ---------- -->
+<div id="tab-edit" class="hidden">
+<div class="cols">
+<div>
+  <section class="panel"><h2>Nivel a editar</h2><div id="e_pick"></div></section>
+  <div id="e_formWrap"></div>
+</div>
+<aside>
+  <section class="panel"><h2>Resumen</h2>
+    <div id="e_sum"></div>
+    <div class="btnrow"><button class="button blue hover" id="btnEdit">Guardar cambios</button></div>
+    <div class="btnrow" style="margin-top:10px"><button class="button white sm btn-undo" id="btnUndoE">Deshacer última operación</button></div>
+  </section>
+</aside>
+</div>
+</div>
+
+<!-- ---------- RATING ---------- -->
+<div id="tab-rating" class="hidden">
+  <section class="panel"><h2>Rating</h2>
+    <p class="hint" style="margin:0 0 10px;text-align:center" id="rt_hint"></p>
+    <div class="search"><span class="ico" id="rt_ico"></span><input type="text" id="rt_search" placeholder="Buscar nivel..." autocomplete="off"></div>
+    <label class="cb" style="margin-top:8px"><input type="checkbox" id="rt_onlyUnrated"> Mostrar solo los niveles sin valorar</label>
+    <div class="tblwrap"><table class="tbl" id="rt_table"></table></div>
+  </section>
+  <div class="savebar"><span class="state" id="rt_state">Sin cambios</span>
+    <div class="btnrow"><button class="button white btn-undo" id="btnUndoR">Deshacer última operación</button><button class="button white" id="rt_discard">Descartar cambios</button><button class="button blue hover" id="rt_save">Guardar en la web</button></div></div>
+</div>
+
+<!-- ---------- JUGADORES ---------- -->
+<div id="tab-players" class="hidden">
+<div class="cols l">
+  <div>
+    <section class="panel"><h2>Jugadores</h2>
+      <ul class="plist" id="pl_list" style="max-height:520px"></ul>
+      <div class="btnrow" style="margin-top:12px"><button class="button white" id="pl_new">Nuevo jugador</button></div>
+    </section>
+  </div>
+  <div id="pl_wrap">
+    <section class="panel"><h2 id="pl_title">Datos del jugador</h2>
+      <div id="pl_empty" class="hint" style="text-align:center">Elige un jugador de la lista o pulsa «Nuevo jugador».</div>
+      <div id="pl_form" class="hidden">
+        <div class="row">
+          <label class="fi"><span>Nombre <b>*</b></span><input type="text" id="pl_name" autocomplete="off"></label>
+          <label class="fi"><span>Tag / clan (sin corchetes)</span><input type="text" id="pl_tag" autocomplete="off"></label>
+          <label class="fi"><span>País (2 letras, ej. es)</span><input type="text" id="pl_country" maxlength="2" autocomplete="off"></label>
+        </div>
+        <label class="cb"><input type="radio" name="plmode" value="list" checked> Elegir qué niveles ha pasado</label>
+        <label class="cb"><input type="radio" name="plmode" value="all"> Tiene todos los niveles de la lista (automático)</label>
+        <div id="pl_levelsBox">
+          <div class="search" style="margin-top:6px"><span class="ico" id="pl_ico"></span><input type="text" id="pl_search" placeholder="Buscar nivel..." autocomplete="off"></div>
+          <div class="btnrow" style="margin:8px 0"><button class="button white sm" id="pl_checkVisible">Marcar los visibles</button><button class="button white sm" id="pl_uncheckVisible">Desmarcar los visibles</button></div>
+          <div class="chklist" id="pl_levels"></div>
+          <div id="pl_dangling"></div>
+        </div>
+        <div class="card" id="pl_score"></div>
+        <ul class="msg" id="pl_msgs"></ul>
+        <div class="btnrow"><button class="button blue hover" id="pl_save">Guardar jugador</button><button class="button red hover" id="pl_delete">Eliminar jugador</button></div>
+        <div class="btnrow" style="margin-top:10px"><button class="button white sm btn-undo" id="btnUndoP">Deshacer última operación</button></div>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+
+<!-- ---------- CHANGELOG ---------- -->
+<div id="tab-log" class="hidden">
+  <section class="panel"><h2>Changelog</h2>
+    <div class="row r2" style="align-items:end">
+      <div class="search" style="margin:8px 0"><span class="ico" id="lg_ico"></span><input type="text" id="lg_search" placeholder="Buscar en los anuncios..." autocomplete="off"></div>
+      <div class="btnrow" style="margin:8px 0"><button class="button white" id="lg_new">Nueva entrada manual</button><button class="button white sm btn-undo" id="btnUndoL">Deshacer última operación</button></div>
+    </div>
+    <p class="hint">Aquí puedes corregir o borrar anuncios ya publicados. Los anuncios de añadir, eliminar y mover nivel se crean solos desde sus pestañas.</p>
+    <div id="lg_edit"></div>
+    <div id="lg_list"></div>
+    <div class="btnrow" style="margin-top:10px"><button class="button white hidden" id="lg_more">Mostrar más</button></div>
+  </section>
+</div>
+
+<!-- ---------- AJUSTES ---------- -->
+<div id="tab-settings" class="hidden">
+<div class="cols">
+<div>
+  <section class="panel"><h2>Textos</h2>
+    <label class="fi"><span>Nombre que aparece en la web</span><input type="text" id="s_name" autocomplete="off"></label>
+    <label class="fi"><span>Mensaje de bienvenida (panel lateral de la lista)</span><textarea id="s_welcome" style="min-height:7em"></textarea></label>
+  </section>
+  <section class="panel"><h2>Puntos</h2>
+    <div class="row r2">
+      <label class="fi"><span>Curva de puntos (1 = lineal, más = los de arriba valen más)</span><input type="number" id="s_curve" min="0.5" max="4" step="0.05"></label>
+      <label class="fi"><span>Niveles de la Main List (los demás son Extended)</span><input type="number" id="s_main" min="1" step="1"></label>
+    </div>
+    <p class="hint" id="s_curveHint"></p>
+  </section>
+  <section class="panel"><h2>Pesos del rating</h2>
+    <div class="row">
+      <label class="fi"><span>Gameplay</span><input type="number" id="s_wg" min="0" max="1" step="0.05"></label>
+      <label class="fi"><span>Deco</span><input type="number" id="s_wd" min="0" max="1" step="0.05"></label>
+      <label class="fi"><span>Song</span><input type="number" id="s_ws" min="0" max="1" step="0.05"></label>
+    </div>
+    <p class="hint" id="s_wHint"></p>
+  </section>
+</div>
+<aside>
+  <section class="panel"><h2>Resumen</h2>
+    <div id="s_sum"></div>
+    <div class="btnrow"><button class="button blue hover" id="btnSettings">Guardar ajustes</button></div>
+    <div class="btnrow" style="margin-top:10px"><button class="button white sm btn-undo" id="btnUndoS">Deshacer última operación</button></div>
+  </section>
+</aside>
+</div>
+</div>
+
+<!-- ---------- REVISOR ---------- -->
+<div id="tab-check" class="hidden">
+  <section class="panel"><h2>Revisor de datos</h2>
+    <p class="hint" style="margin:0 0 12px;text-align:center">Busca errores y cosas raras en los archivos de datos: nombres que no coinciden, banners que faltan, fechas o notas fuera de lugar, etc. Algunos problemas se pueden arreglar con un clic.</p>
+    <div class="btnrow" style="justify-content:center"><button class="button blue hover" id="ck_run" style="flex:0 0 auto">Revisar ahora</button><button class="button white btn-undo" id="btnUndoK" style="flex:0 0 auto">Deshacer última operación</button></div>
+    <div id="ck_out" style="margin-top:16px"></div>
+  </section>
+</div>
+
+<!-- ---------- UNIFICAR VALORES ---------- -->
+<div id="tab-values" class="hidden">
+  <section class="panel"><h2>Unificar valores</h2>
+    <p class="hint" style="margin:0 0 12px;text-align:center">Cambia un valor en todos los niveles a la vez (por ejemplo, unificar «lucky» y «Lucky»). Deja vacío el nuevo valor para quitar ese campo de los niveles.</p>
+    <label class="fi" style="max-width:320px"><span>Campo</span><select id="vl_key"><option value="luck">Suerte (luck)</option><option value="recommend">Recomendación (recommend)</option><option value="type">Tipo (type)</option><option value="balance">Balance (balance)</option></select></label>
+    <div class="tblwrap"><table class="tbl" id="vl_table"></table></div>
+  </section>
+  <div class="savebar"><span class="state" id="vl_state">Sin cambios</span>
+    <div class="btnrow"><button class="button white btn-undo" id="btnUndoV">Deshacer última operación</button><button class="button blue hover" id="vl_save">Aplicar cambios</button></div></div>
+</div>
+
+<!-- ---------- COPIAS DE SEGURIDAD ---------- -->
+<div id="tab-backups" class="hidden">
+  <section class="panel"><h2>Copias de seguridad</h2>
+    <p class="hint" style="margin:0 0 12px;text-align:center">Cada cambio guarda antes una copia de los archivos que modifica. Puedes volver a cualquiera de ellas; antes de restaurar se guarda también el estado actual, así que siempre se puede deshacer.</p>
+    <div class="row" style="align-items:end">
+      <label class="fi"><span>Dejar solo las últimas</span><div class="inline"><input type="number" id="bk_keep" min="1" value="20"><button class="button white sm" id="bk_keepBtn">Limpiar</button></div></label>
+      <label class="fi"><span>Borrar las de más de (días)</span><div class="inline"><input type="number" id="bk_days" min="1" value="30"><button class="button white sm" id="bk_daysBtn">Borrar</button></div></label>
+    </div>
+    <div id="bk_list" style="margin-top:12px"></div>
+    <div class="btnrow" style="margin-top:12px"><button class="button white sm btn-undo" id="btnUndoB">Deshacer última operación</button></div>
+  </section>
+</div>
+
+<!-- ---------- PUBLICAR ---------- -->
+<div id="tab-publish" class="hidden">
+  <section class="panel"><h2>Cambios desde la última publicación</h2>
+    <div id="pb_status"></div>
+    <div id="pb_changes"></div>
+    <div class="btnrow" id="pb_btns" style="margin-top:14px">
+      <button class="button white" id="pb_refresh">Actualizar</button>
+      <button class="button white" id="pb_prepare">Preparar carpeta para subir</button>
+      <button class="button white" id="pb_mark">Marcar como ya publicado</button>
+    </div>
+    <div id="pb_prepared" class="hint"></div>
+  </section>
+  <section class="panel hidden" id="pb_gitPanel"><h2>Subir a GitHub con Git</h2>
+    <p class="hint" style="margin:0 0 10px">Usa el Git instalado en tu PC. Sube solo los archivos marcados arriba.</p>
+    <label class="fi"><span>Mensaje del commit</span><input type="text" id="pb_msg" value="Actualización de la lista"></label>
+    <div class="btnrow"><button class="button white" id="pb_status_btn">Ver estado de Git</button><button class="button white" id="pb_pull">Traer cambios de GitHub (pull)</button><button class="button blue hover" id="pb_push">Subir a GitHub (commit + push)</button></div>
+    <pre class="console" id="pb_out"></pre>
+  </section>
+</div>
+
+<section class="panel" style="margin-top:20px"><h2>Actividad de esta sesión</h2><ul class="log" id="log"><li class="muted">Todavía no has hecho cambios en esta sesión.</li></ul></section>
+
+</div>
+</main>
+
+<datalist id="dl_levels"></datalist><datalist id="dl_luck"></datalist><datalist id="dl_rec"></datalist><datalist id="dl_type"></datalist><datalist id="dl_bal"></datalist>
+<div id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const q = JSON.stringify;
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const ytId = u => (u || '').match(/(?:youtu\.be\/|v=)([\w-]{11})/)?.[1];
+const DATA_FILES = ['data/levels.js', 'data/profile.js', 'data/rating.js', 'data/changelog.js'];
+const TIER_FALLBACK = ['UNFATHOMABLE', 'NIGHTMARE', 'UNREAL', 'MENACING', 'DEMONIC', 'APOCALYPTIC', 'MONSTROUS', 'MERCILESS', 'EXCRUCIATING', 'INEXORABLE', 'CATASTROPHIC', 'TERRIFYING', 'RELENTLESS', 'REMORSELESS', 'EXTREME', 'INSANE', 'VERY HARD', 'HARD', 'MEDIUM', 'EASY', 'BEGINNER'];
+const IC = {
+  up: '<svg viewBox="0 0 16 16"><path d="M3 10.5l5-5 5 5"/></svg>',
+  down: '<svg viewBox="0 0 16 16"><path d="M3 5.5l5 5 5-5"/></svg>',
+  x: '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+  plus: '<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>',
+  trash: '<svg viewBox="0 0 16 16"><path d="M2.5 4.5h11M6 4.5V2.8h4v1.7M4 4.5l.7 9h6.6l.7-9M6.8 7v4M9.2 7v4"/></svg>',
+  search: '<svg viewBox="0 0 16 16"><circle cx="6.8" cy="6.8" r="4.3"/><path d="M10 10l4 4"/></svg>',
+};
+const ico = n => { const s = document.createElement('span'); s.className = 'ico'; s.innerHTML = IC[n]; return s; };
+
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+const iconBtn = (name, title, onclick, cls = '') => h('button', {class: 'button white icon ' + cls, title, 'aria-label': title, onclick}, ico(name));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+let lastStampMs = 0;
+const stamp = () => {                       // marca única por operación (si dos caen en el mismo segundo, la segunda avanza 1 s)
+  lastStampMs = Math.max(Date.now(), lastStampMs + 1000); const d = new Date(lastStampMs), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
+};
+let toastTimer;
+function toast(msg, kind = '', ms = 6000) {
+  const t = $('#toast'); t.textContent = msg; t.className = kind; t.style.display = 'block';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', ms);
+}
+function logLine(msg, kind = 'ok') {
+  const ul = $('#log'); if (!ul.dataset.used) { ul.innerHTML = ''; ul.dataset.used = '1'; }
+  ul.prepend(h('li', {class: kind}, h('time', {text: new Date().toTimeString().slice(0, 5)}), msg));
+}
+/* Ventana de confirmación propia (en lugar de confirm del navegador). lines: textos o {list:[...]} */
+function ask({title, lines = [], ok = 'Aceptar', cancel = 'Cancelar', danger = false}) {
+  const api = window.DemonEditor; if (api) api.lastAsk = {title, lines};
+  if (api && api.autoConfirm) return Promise.resolve(true);
+  return new Promise(res => {
+    const ov = h('div', {class: 'overlay'});
+    const done = v => { document.removeEventListener('keydown', onKey); ov.remove(); res(v); };
+    const onKey = e => { if (e.key === 'Escape') done(false); };
+    const okBtn = h('button', {class: 'button hover ' + (danger ? 'red' : 'blue'), onclick: () => done(true)}, ok);
+    ov.append(h('div', {class: 'panel modal', role: 'dialog'}, h('h2', {text: title}),
+      ...lines.map(l => typeof l === 'string' ? h('p', {text: l}) : h('ul', {}, ...l.list.map(x => h('li', {text: x})))),
+      h('div', {class: 'btnrow'}, h('button', {class: 'button white', onclick: () => done(false)}, cancel), okBtn)));
+    document.addEventListener('keydown', onKey); document.body.append(ov); okBtn.focus();
+  });
+}
+
+/* =====================================================================
+   ACCESO A ARCHIVOS: dos modos
+     - «go»  : dentro de Demonlist Editor.exe (el programa expone window.goRead, goWrite...)
+     - «fsa» : en un navegador Edge/Chrome (API de acceso a carpetas)
+   ===================================================================== */
+const b64 = {
+  enc(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); },
+  dec(str) { const s = atob(str), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; },
+};
+const toBytes = async d => d instanceof Uint8Array ? d : new Uint8Array(await (d instanceof Blob ? d : new Blob([d])).arrayBuffer());
+const FS = {
+  go: false, root: null,
+  async dir(path, create = false) {
+    let d = this.root;
+    for (const p of path.split('/').filter(Boolean)) d = await d.getDirectoryHandle(p, {create});
+    return d;
+  },
+  async readText(path) {
+    if (this.go) return window.goRead(path);
+    const parts = path.split('/'), name = parts.pop();
+    return (await (await (await this.dir(parts.join('/'))).getFileHandle(name)).getFile()).text();
+  },
+  async readBytes(path) {
+    if (this.go) return b64.dec(await window.goReadB64(path));
+    const parts = path.split('/'), name = parts.pop();
+    return new Uint8Array(await (await (await (await this.dir(parts.join('/'))).getFileHandle(name)).getFile()).arrayBuffer());
+  },
+  async write(path, data) {
+    if (this.go) { if (typeof data === 'string') return window.goWrite(path, data); return window.goWriteB64(path, b64.enc(await toBytes(data))); }
+    const parts = path.split('/'), name = parts.pop();
+    const fh = await (await this.dir(parts.join('/'), true)).getFileHandle(name, {create: true});
+    const w = await fh.createWritable(); await w.write(data); await w.close();
+  },
+  async remove(path) {
+    if (this.go) return window.goRemove(path);
+    const parts = path.split('/'), name = parts.pop();
+    await (await this.dir(parts.join('/'))).removeEntry(name);
+  },
+  async list(path) {
+    if (this.go) return (await window.goList(path)) || [];
+    const out = []; const d = await this.dir(path);
+    for await (const [name, handle] of d.entries()) if (handle.kind === 'file') out.push(name);
+    return out;
+  },
+  async dirs(path) {
+    if (this.go) return (await window.goDirs(path)) || [];
+    const out = []; let d; try { d = await this.dir(path); } catch (e) { return out; }
+    for await (const [name, handle] of d.entries()) if (handle.kind === 'directory') out.push(name);
+    return out;
+  },
+  async tree(path) {                               // todos los archivos (rutas relativas a «path»)
+    if (this.go) return (await window.goTree(path)) || [];
+    const out = [];
+    const walk = async (d, pre) => { for await (const [name, handle] of d.entries()) { if (handle.kind === 'file') out.push(pre + name); else await walk(handle, pre + name + '/'); } };
+    try { await walk(await this.dir(path), ''); } catch (e) {}
+    return out;
+  },
+  async removeAll(path) {
+    if (this.go) return window.goRemoveAll(path);
+    const parts = path.split('/'), name = parts.pop();
+    await (await this.dir(parts.join('/'))).removeEntry(name, {recursive: true});
+  },
+  async exists(path) { try { await this.readBytes(path); return true; } catch (e) { return false; } },
+  async openFolder(path) { if (this.go && window.goOpen) return window.goOpen(path); },
+  hasGit() { return this.go && typeof window.goGit === 'function'; },
+  async git(args) { return window.goGit(args); },
+};
+const idb = {
+  open: () => new Promise((res, rej) => { const r = indexedDB.open('demonlist-editor', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }),
+  async get(k) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('kv').objectStore('kv').get(k); t.onsuccess = () => res(t.result); t.onerror = () => rej(t.error); }); },
+  async set(k, v) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); t.onsuccess = () => res(); t.onerror = () => rej(t.error); }); },
+};
+
+/* =====================================================================
+   LECTURA DE LOS DATOS DE LA WEB
+   ===================================================================== */
+function evalData(files) {
+  for (const f of DATA_FILES) {
+    try { new Function(files[f]); } catch (e) { throw new Error(`${f} tiene un error de sintaxis (${e.message}). Arréglalo antes de usar el editor.`); }
+  }
+  const src = DATA_FILES.map(f => files[f]).join('\n;\n');
+  const d = new Function(src + '\n;return {LEVELS, PROFILE, PLAYERS, RATINGS, RATING_WEIGHTS, CHANGELOG, POINTS_CURVE: (typeof POINTS_CURVE === "number" ? POINTS_CURVE : 1.3), MAIN: (typeof MAIN_LIMIT === "number" ? MAIN_LIMIT : 50)};')();
+  if (!Array.isArray(d.LEVELS) || !Array.isArray(d.PLAYERS) || !Array.isArray(d.RATINGS) || !Array.isArray(d.CHANGELOG)) throw new Error('Los archivos de datos no tienen el formato esperado.');
+  return d;
+}
+function parseTiers(appjs) {
+  const m = /const\s+TIERS\s*=\s*\[/.exec(appjs); if (!m) return [];
+  const open = m.index + m[0].length - 1, close = matchClose(appjs, open); if (close < 0) return [];
+  const blk = appjs.slice(open, close + 1), out = [], re = /\[\s*'([^']+)'\s*,\s*'(#[0-9a-fA-F]{3,8})'\s*,\s*'(#[0-9a-fA-F]{3,8})'/g; let x;
+  while ((x = re.exec(blk))) out.push({name: x[1], fg: x[2], bg: x[3]});
+  return out;
+}
+async function loadAll() {
+  const files = {};
+  for (const f of DATA_FILES) files[f] = await FS.readText(f);
+  const data = evalData(files);
+  let tiers = [], appjs = ''; try { appjs = await FS.readText('js/app.js'); tiers = parseTiers(appjs); } catch (e) {}
+  if (!tiers.length) tiers = TIER_FALLBACK.map(name => ({name, fg: '#ffffff', bg: '#444444'}));
+  let imgs = []; try { imgs = await FS.list('img/levels'); } catch (e) {}
+  return {files, data, tiers, imgs, supportsRemoved: /['"]removed['"]/.test(appjs)};
+}
+
+/* =====================================================================
+   EDICIÓN DE TEXTO (se tocan solo las líneas necesarias; comentarios y formato se conservan)
+   ===================================================================== */
+function skipString(t, i) { const qt = t[i]; for (i++; i < t.length; i++) { if (t[i] === '\\') { i++; continue; } if (t[i] === qt) return i; } return t.length; }
+function matchClose(t, open) {
+  const pairs = {'[': ']', '{': '}', '(': ')'}, st = [];
+  for (let i = open; i < t.length; i++) {
+    const c = t[i];
+    if (c === '"' || c === "'" || c === '`') { i = skipString(t, i); continue; }
+    if (c === '/' && t[i + 1] === '/') { i = t.indexOf('\n', i); if (i < 0) return -1; continue; }
+    if (c === '/' && t[i + 1] === '*') { i = t.indexOf('*/', i + 2); if (i < 0) return -1; i++; continue; }
+    if (pairs[c]) st.push(pairs[c]);
+    else if (c === ']' || c === '}' || c === ')') { if (st.pop() !== c) return -1; if (!st.length) return i; }
+  }
+  return -1;
+}
+function findDecl(t, name) {
+  const m = new RegExp('^[ \\t]*(?:const|let|var)\\s+' + name + '\\s*=\\s*([\\[{])', 'm').exec(t);
+  if (!m) throw new Error(`No encuentro «${name}» en el archivo.`);
+  const open = m.index + m[0].length - 1, close = matchClose(t, open);
+  if (close < 0) throw new Error(`No consigo cerrar «${name}» (¿falta algún corchete?).`);
+  return {open, close};
+}
+const eolOf = t => t.includes('\r\n') ? '\r\n' : '\n';
+const toEol = (s, eol) => s.replace(/\r?\n/g, eol);
+
+/* inserta una línea de nivel en el puesto indicado (1 = el primero) */
+function insertLevel(text, rank, line, expected) {
+  const eol = eolOf(text), {open, close} = findDecl(text, 'LEVELS');
+  const re = /^([ \t]*)\{\s*"name"\s*:/gm, starts = []; let m, indent = '  ';
+  re.lastIndex = open;
+  while ((m = re.exec(text)) && m.index < close) { starts.push(m.index); if (starts.length === 1) indent = m[1]; }
+  if (starts.length !== expected) throw new Error(`levels.js no tiene el formato esperado (un nivel por línea): encuentro ${starts.length} de ${expected}.`);
+  const ins = toEol(indent + line + ',', eol) + eol;
+  if (rank <= expected) return text.slice(0, starts[rank - 1]) + ins + text.slice(starts[rank - 1]);
+  const ls = text.lastIndexOf('\n', close) + 1;
+  if (text.slice(ls, close).trim() !== '') throw new Error('El cierre de la lista de niveles no está en su propia línea.');
+  let k = ls - 1; while (k >= 0 && /\s/.test(text[k])) k--;
+  const head = text.slice(0, k + 1) + (text[k] === ',' ? '' : ','), tail = text.slice(k + 1);
+  return head + eol + toEol(indent + line + ',', eol) + tail;
+}
+/* inserta líneas justo debajo de «const NAME = [» (arriba del todo = lo más reciente) */
+function insertAtTop(text, name, block) {
+  const eol = eolOf(text), {open} = findDecl(text, name);
+  const nl = text.indexOf('\n', open);
+  if (nl < 0 || text.slice(open + 1, nl).trim() !== '') throw new Error(`«${name}» no empieza en su propia línea.`);
+  return text.slice(0, nl + 1) + toEol(block, eol) + eol + text.slice(nl + 1);
+}
+/* recorre los objetos {…} de una lista (cada uno en su línea) y devuelve [{start, end, obj}] */
+function listObjects(text, decl, startRe) {
+  const {open, close} = findDecl(text, decl), re = new RegExp(startRe.source, 'gm'), out = []; re.lastIndex = open; let m;
+  while ((m = re.exec(text)) && m.index < close) {
+    const ob = text.indexOf('{', m.index), e = matchClose(text, ob);
+    if (e < 0) throw new Error(`No consigo cerrar una entrada de ${decl}.`);
+    let obj; try { obj = new Function('return ' + text.slice(ob, e + 1))(); } catch (err) { throw new Error(`No consigo leer una entrada de ${decl}.`); }
+    out.push({start: m.index, end: e + 1, obj}); re.lastIndex = e + 1;
+  }
+  return out;
+}
+/* borra las entradas (línea completa) que cumplan pred(obj, índice) */
+function removeObjects(text, decl, startRe, pred, expectedTotal) {
+  const items = listObjects(text, decl, startRe);
+  if (expectedTotal != null && items.length !== expectedTotal) throw new Error(`${decl}: encuentro ${items.length} entradas y esperaba ${expectedTotal}. El formato no es el esperado.`);
+  let out = text, n = 0;
+  for (let i = items.length - 1; i >= 0; i--) {
+    if (!pred(items[i].obj, i)) continue;
+    let end = items[i].end; if (out[end] === ',') end++; while (out[end] === ' ' || out[end] === '\t') end++; if (out[end] === '\r') end++; if (out[end] === '\n') end++;
+    out = out.slice(0, items[i].start) + out.slice(end); n++;
+  }
+  return {text: out, removed: n};
+}
+/* quita un elemento de una lista de textos cuidando las comas y las líneas vacías */
+function cutElement(t, s, e) {
+  let r = e + 1; while (t[r] === ' ' || t[r] === '\t') r++;
+  let a = s, b;
+  if (t[r] === ',') { b = r + 1; while (t[b] === ' ' || t[b] === '\t') b++; }
+  else { let l = s - 1; while (l >= 0 && /\s/.test(t[l])) l--; if (t[l] === ',') a = l; b = e + 1; }
+  let out = t.slice(0, a) + t.slice(b);
+  const ls = out.lastIndexOf('\n', a - 1) + 1; let le = out.indexOf('\n', a); if (le < 0) le = out.length;
+  const line = out.slice(ls, le);
+  if (line.trim() === '') out = out.slice(0, ls) + out.slice(Math.min(le + 1, out.length));
+  else out = out.slice(0, ls) + line.replace(/[ \t]+(\r?)$/, '$1') + out.slice(le);
+  return out;
+}
+function playerObject(text, playerIdx) {
+  const {open, close} = findDecl(text, 'PLAYERS');
+  let i = open + 1, k = -1;
+  while (i < close) {
+    const c = text[i];
+    if (c === '/' && text[i + 1] === '/') { const n = text.indexOf('\n', i); i = n < 0 ? close : n + 1; continue; }
+    if (c === '/' && text[i + 1] === '*') { const n = text.indexOf('*/', i + 2); i = n < 0 ? close : n + 2; continue; }
+    if (c === '{') {
+      k++; const e = matchClose(text, i); if (e < 0) throw new Error('No consigo cerrar un jugador de PLAYERS.');
+      if (k === playerIdx) return {start: i, end: e};
+      i = e + 1; continue;
+    }
+    i++;
+  }
+  throw new Error('No encuentro al jugador en PLAYERS.');
+}
+function playerLevelsOpen(text, p) {
+  const m = /["']?levels["']?\s*:\s*\[/.exec(text.slice(p.start, p.end + 1));
+  return m ? p.start + m.index + m[0].length - 1 : -1;
+}
+/* mete un nivel al principio de la lista «levels» de un jugador (por posición en PLAYERS) */
+function addLevelToPlayer(text, playerIdx, levelName) {
+  const p = playerObject(text, playerIdx), bo = playerLevelsOpen(text, p);
+  if (bo < 0) return null;
+  let i = bo + 1; while (/\s/.test(text[i])) i++;
+  if (text[i] === ']') return text.slice(0, bo + 1) + q(levelName) + text.slice(bo + 1);
+  return text.slice(0, i) + q(levelName) + ', ' + text.slice(i);
+}
+/* quita un nivel de la lista «levels» de un jugador; devuelve {text, removed} o null si no tiene lista */
+function removeLevelFromPlayer(text, playerIdx, levelName) {
+  let removed = 0, cur = text;
+  for (let guard = 0; guard < 200; guard++) {
+    const p = playerObject(cur, playerIdx), bo = playerLevelsOpen(cur, p); if (bo < 0) return null;
+    const bc = matchClose(cur, bo); let found = null;
+    for (let i = bo + 1; i < bc; i++) {
+      const c = cur[i];
+      if (c === '/' && cur[i + 1] === '/') { const n = cur.indexOf('\n', i); i = n < 0 ? bc : n; continue; }
+      if (c === '/' && cur[i + 1] === '*') { const n = cur.indexOf('*/', i + 2); i = n < 0 ? bc : n + 1; continue; }
+      if (c === '"' || c === "'") { const e = skipString(cur, i); let v; try { v = new Function('return ' + cur.slice(i, e + 1))(); } catch (err) { v = ''; } if (norm(v) === norm(levelName)) { found = [i, e]; break; } i = e; }
+    }
+    if (!found) break;
+    cur = cutElement(cur, found[0], found[1]); removed++;
+  }
+  return {text: cur, removed};
+}
+/* sustituye el bloque highlights: { ... } de profile.js */
+function replaceHighlights(text, panels) {
+  const eol = eolOf(text), pr = findDecl(text, 'PROFILE');
+  const region = text.slice(pr.open, pr.close + 1), m = /^[ \t]*["']?highlights["']?\s*:\s*\{/m.exec(region);
+  if (!m) throw new Error('No encuentro «highlights» dentro de PROFILE en profile.js.');
+  const open = pr.open + m.index + m[0].length - 1, close = matchClose(text, open);
+  if (close < 0) throw new Error('No consigo cerrar «highlights».');
+  const body = panels.map(p => `    ${q(p.title)}: [${p.names.map(n => q(n)).join(', ')}]`).join(',' + eol);
+  return text.slice(0, open) + (panels.length ? `{${eol}${body}${eol}  }` : '{}') + text.slice(close + 1);
+}
+
+/* ---- generadores de líneas ---- */
+function levelLine(d) {
+  const f = [`"name": ${q(d.name)}`, `"tier": ${q(d.tier)}`];
+  if (d.length) f.push(`"length": ${q(d.length)}`);
+  if (d.date) f.push(`"date": ${q(d.date)}`);
+  if (d.attempts != null) f.push(`"attempts": ${d.attempts}`);
+  if (d.worstDeath) f.push(`"worstDeath": ${q(d.worstDeath)}`);
+  if (d.enjoyment != null) f.push(`"enjoyment": ${Number(d.enjoyment).toFixed(1)}`);
+  for (const k of ['luck', 'recommend', 'type', 'balance', 'video']) if (d[k]) f.push(`"${k}": ${q(d[k])}`);
+  if (d.notes) f.push(`"notes": ${q(d.notes.replace(/\s*\n\s*/g, ' '))}`);
+  if (d.img) f.push(`"img": ${q(d.img)}`);
+  return `{${f.join(', ')}}`;
+}
+const ratingLine = (name, r) => `  {level: ${q(name)}, gameplay: ${r.gameplay}, deco: ${r.deco}, song: ${r.song}},`;
+function changelogBlock(c) {
+  const f = [`date: ${q(c.date)}`]; if (c.time) f.push(`time: ${q(c.time)}`);
+  f.push(`type: ${q(c.type || 'added')}`, `level: ${q(c.level)}`, `${c.type === 'removed' ? 'from' : 'to'}: ${c.type === 'removed' ? c.from : c.to}`);
+  if (c.above) f.push(`above: ${q(c.above)}`); if (c.below) f.push(`below: ${q(c.below)}`);
+  if (c.pushes) f.push(`pushes: ${q(c.pushes)}`);
+  if (c.brings) f.push(`brings: ${q(c.brings)}`);
+  if (!c.explanation) return `  {${f.join(', ')}},`;
+  return `  {${f.join(', ')},\n    explanation: ${q(c.explanation.replace(/\s*\n\s*/g, ' '))}\n  },`;
+}
+function clSentence(c) {
+  const ab = [c.above && `above ${c.above}`, c.below && `below ${c.below}`].filter(Boolean).join(' and ');
+  const push = c.pushes ? ` This pushes ${c.pushes} into the Extended List.` : '';
+  if (c.type === 'swap') return `${c.a} and ${c.b} have been swapped on the List, with ${c.a} now above at #${c.posA}, and ${c.b} below at #${c.posB}.${push}`;
+  if (c.type === 'removed') return `${c.level} has been removed from the List (it was #${c.from}${ab ? ', ' + ab : ''}).${c.brings ? ` This moves ${c.brings} up into the Main List.` : ''}`;
+  const head = {added: `placed at #${c.to}`, raised: `raised from #${c.from} to #${c.to}`, lowered: `lowered from #${c.from} to #${c.to}`}[c.type] || String(c.type);
+  return `${c.level} has been ${head} on the List${ab ? ', ' + ab : ''}${c.type === 'added' && c.to === 1 ? ', making this the hardest level beaten by ABB' : ''}.${push}`;
+}
+
+/* =====================================================================
+   PLAN DE «AÑADIR NIVEL» (puro: no escribe nada)
+   ===================================================================== */
+function validateAdd(S, F) {
+  const E = [], W = [], D = S.data, N = D.LEVELS.length;
+  if (!F.name) E.push('Falta el nombre del nivel.');
+  else if (!norm(F.name)) E.push('El nombre debe tener alguna letra o número.');
+  else if (D.LEVELS.some(l => norm(l.name) === norm(F.name))) E.push(`Ya existe un nivel llamado «${F.name}».`);
+  if (!F.tierBase) E.push('Elige el tier.');
+  if (F.rank == null || !Number.isInteger(F.rank) || F.rank < 1 || F.rank > N + 1) E.push(`El puesto debe ser un número entre 1 y ${N + 1}.`);
+  if (F.length && !/^\d{1,2}:[0-5]\d$/.test(F.length)) W.push('La duración suele escribirse como m:ss (por ejemplo 1:23).');
+  if (!F.date) W.push('Sin fecha, el nivel no cuenta en las estadísticas por año ni en «Most recent».');
+  if (F.attempts != null && (!Number.isFinite(F.attempts) || F.attempts < 0)) E.push('Los intentos deben ser un número positivo.');
+  if (F.enjoyment != null && (!Number.isFinite(F.enjoyment) || F.enjoyment < 0 || F.enjoyment > 10)) E.push('El disfrute debe estar entre 0 y 10.');
+  if (F.video && !ytId(F.video)) W.push('El enlace de vídeo no parece de YouTube (youtu.be/… o watch?v=…): no saldrá miniatura.');
+  if (F.imgMode === 'upload' && !F.imgFile) E.push('Elige una imagen para el banner o cambia la opción.');
+  if (F.imgMode === 'reuse' && !F.imgReuse) E.push('Elige de qué nivel reutilizar la imagen.');
+  if (F.rateOn) for (const k of ['gameplay', 'deco', 'song']) { const v = F.rating[k]; if (v == null || !Number.isFinite(v) || v < 0 || v > 10) E.push(`Rating: ${k} debe estar entre 0 y 10.`); }
+  if (!F.players.length) W.push('No hay ningún jugador marcado: nadie sumará puntos por este nivel.');
+  if (F.clOn && !F.clDate) E.push('El anuncio del changelog necesita fecha.');
+  return {errors: E, warnings: W};
+}
+function nextImgPath(S, file) {
+  const nums = S.imgs.map(n => /^(\d+)\./.exec(n)).filter(Boolean).map(m => +m[1]);
+  const n = (nums.length ? Math.max(...nums) : 0) + 1;
+  let ext = (/\.([A-Za-z0-9]+)$/.exec(file.name) || [])[1] || 'jpg'; ext = ext.toLowerCase();
+  return `img/levels/${String(n).padStart(2, '0')}.${ext}`;
+}
+function buildAddPlan(S, F) {
+  const D = S.data, L = D.LEVELS, N = L.length, r = F.rank;
+  const below = r > 1 ? L[r - 2].name : null, above = r <= N ? L[r - 1].name : null;
+  const pushes = (r <= D.MAIN && N >= D.MAIN) ? L[D.MAIN - 1].name : null;
+  let img = null, imgPath = null;
+  if (F.imgMode === 'upload' && F.imgFile) { imgPath = nextImgPath(S, F.imgFile); img = imgPath; }
+  else if (F.imgMode === 'reuse' && F.imgReuse) { const o = L.find(l => norm(l.name) === norm(F.imgReuse)); img = o && o.img || null; }
+  const level = {name: F.name, tier: F.tierBase + F.tierMod, length: F.length, date: F.date, attempts: F.attempts, worstDeath: F.worstDeath, enjoyment: F.enjoyment, luck: F.luck, recommend: F.recommend, type: F.type, balance: F.balance, video: F.video, notes: F.notes, img};
+  const w = D.RATING_WEIGHTS, final = F.rateOn ? F.rating.gameplay * w.gameplay + F.rating.deco * w.deco + F.rating.song * w.song : null;
+  const cl = F.clOn ? {type: 'added', date: F.clDate, time: F.clTime, level: F.name, to: r, above, below, pushes: (F.clPush && pushes) ? pushes : null, explanation: F.clExpl} : null;
+  return {level, imgPath, above, below, pushes, final, points: Math.pow(N + 1 - r + 1, D.POINTS_CURVE), cl, N};
+}
+
+/* =====================================================================
+   PLAN DE «ELIMINAR NIVEL» (puro)
+   ===================================================================== */
+const MENTION_KEYS = ['level', 'a', 'b', 'above', 'below', 'pushes', 'brings'];
+function buildDeletePlan(S, F) {
+  const D = S.data, L = D.LEVELS, i = L.findIndex(l => norm(l.name) === norm(F.name)); if (i < 0) return null;
+  const lv = L[i], n = norm(lv.name), N = L.length, rank = i + 1;
+  const players = D.PLAYERS.map((p, k) => ({k, name: p.name, has: Array.isArray(p.levels) && p.levels.some(v => norm(v) === n)})).filter(x => x.has);
+  const hl = Object.entries((D.PROFILE && D.PROFILE.highlights) || {}).filter(([, a]) => a.some(v => norm(v) === n)).map(([t, a]) => ({title: t, pos: a.findIndex(v => norm(v) === n) + 1}));
+  const mentions = D.CHANGELOG.filter(e => MENTION_KEYS.some(k => e[k] && norm(e[k]) === n)).length;
+  const shared = L.filter((l, j) => j !== i && l.img && lv.img && l.img === lv.img).length;
+  const brings = (rank <= D.MAIN && N > D.MAIN) ? L[D.MAIN].name : null;
+  const above = i + 1 < N ? L[i + 1].name : null, below = i > 0 ? L[i - 1].name : null;
+  const cl = F.clOn ? {type: 'removed', date: F.clDate, time: F.clTime, level: lv.name, from: rank, above, below, brings, explanation: F.clExpl} : null;
+  return {lv, rank, N, players, rating: D.RATINGS.some(r => norm(r.level) === n), hl, mentions, shared, brings, above, below, cl};
+}
+function validateDelete(S, F) {
+  const E = [];
+  if (!F.name) { E.push('Elige un nivel de la lista.'); return {errors: E}; }
+  if (!buildDeletePlan(S, F)) E.push('Ese nivel ya no existe en la lista.');
+  if (F.clOn && !F.clDate) E.push('El anuncio del changelog necesita fecha.');
+  if (F.clOn && !S.supportsRemoved) E.push('Tu js/app.js no sabe mostrar anuncios de eliminación. Actualiza app.js o desmarca el anuncio.');
+  return {errors: E};
+}
+
+/* =====================================================================
+   ESTADO Y CONEXIÓN
+   ===================================================================== */
+let S = null, lastOp = null, H = null, remembered = null;
+
+async function finishConnect(label) {
+  try { S = await loadAll(); }
+  catch (e) { FS.root = null; showErr(e.message); return false; }
+  $('#hero').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#tabs').classList.remove('hidden');
+  $('#dot').classList.add('on'); $('#connText').textContent = 'Conectado: ' + (label || 'carpeta');
+  if (!FS.go) $('#btnChange').classList.remove('hidden');
+  initAdd(); initDel(); initStats();
+  for (const v of Object.values(VIEWS)) if (v.init) v.init();
+  startExtWatch();
+  return true;
+}
+async function useDirectory(handle, remember) {
+  FS.go = false; FS.root = handle;
+  try { await FS.readText('data/levels.js'); }
+  catch (e) { FS.root = null; showErr('Esa carpeta no parece la de la web: no encuentro «data/levels.js». Elige la carpeta que contiene index.html y la carpeta data.'); return false; }
+  const ok = await finishConnect(handle.name);
+  if (ok && remember) { try { await idb.set('dir', handle); } catch (e) {} }
+  return ok;
+}
+async function useBridge() {
+  FS.go = true;
+  let label = 'carpeta'; try { label = await window.goInfo(); } catch (e) {}
+  return finishConnect(label);
+}
+function showErr(msg) { const b = $('#errBox'); b.textContent = msg; b.classList.remove('hidden'); $('#hero').classList.remove('hidden'); $('#app').classList.add('hidden'); $('#tabs').classList.add('hidden'); if (FS.go) $('#pickHelp').classList.add('hidden'); }
+async function pickFolder() {
+  try { const hd = await window.showDirectoryPicker({mode: 'readwrite', id: 'demonlist-site'}); $('#errBox').classList.add('hidden'); await useDirectory(hd, true); }
+  catch (e) { if (e.name !== 'AbortError') showErr('No se pudo abrir la carpeta: ' + e.message + '\nSi has elegido «Descargas», «Escritorio» o «Documentos» directamente, elige la carpeta de la web que está dentro.'); }
+}
+async function tryRemembered() {
+  try {
+    const hd = await idb.get('dir'); if (!hd) return; remembered = hd;
+    if ((await hd.queryPermission({mode: 'readwrite'})) === 'granted') { await useDirectory(hd); return; }
+    const b = $('#btnReconnect'); b.textContent = `Reconectar con «${hd.name}»`; b.classList.remove('hidden');
+  } catch (e) {}
+}
+async function reload() {
+  S = await loadAll(); refreshLists(); updateAdd(); renderDelList(); renderDelDetail(); updateDel(); if (!H || !H.dirty) loadHighlights();
+  for (const v of Object.values(VIEWS)) if (v.refresh) v.refresh();
+}
+function syncUndo() { $$('.btn-undo').forEach(b => b.disabled = !lastOp); }
+
+/* =====================================================================
+   ESCRITURA SEGURA (copia de seguridad + reversión si algo falla)
+   ===================================================================== */
+async function backupAndWrite(changed, oldTexts, extra = {}) {
+  const st = stamp();
+  for (const f of Object.keys(changed)) await FS.write(`editor/backups/${st}/${f}`, oldTexts[f]);
+  let imgBytes = null;
+  if (extra.removeImage) { imgBytes = await FS.readBytes(extra.removeImage); await FS.write(`editor/backups/${st}/${extra.removeImage}`, imgBytes); }
+  const done = [];
+  try {
+    if (extra.addImage) { await FS.write(extra.addImage.path, extra.addImage.file); done.push('add'); }
+    for (const [f, txt] of Object.entries(changed)) { await FS.write(f, txt); done.push(f); }
+    if (extra.removeImage) { await FS.remove(extra.removeImage); done.push('rm'); }
+  } catch (e) {
+    for (const f of done) { try { if (f === 'add') await FS.remove(extra.addImage.path); else if (f === 'rm') await FS.write(extra.removeImage, imgBytes); else await FS.write(f, oldTexts[f]); } catch (e2) {} }
+    throw new Error('Error al guardar (se han restaurado los archivos): ' + e.message);
+  }
+  try {
+    await FS.write(`editor/backups/${st}/_info.json`, JSON.stringify({label: extra.label || '', when: new Date().toISOString(), files: Object.keys(changed), addedImage: extra.addImage ? extra.addImage.path : null, removedImage: extra.removeImage || null}));
+  } catch (e) {}
+  return st;
+}
+async function undoLast() {
+  if (!lastOp) return;
+  const ok = await ask({title: 'Deshacer', lines: [`Se va a deshacer: ${lastOp.label}.`, 'Los archivos volverán a como estaban justo antes. Si has editado algo a mano después, se perderá.'], ok: 'Deshacer', danger: true});
+  if (!ok) return;
+  try {
+    for (const f of lastOp.files) await FS.write(f, await FS.readText(`editor/backups/${lastOp.stamp}/${f}`));
+    if (lastOp.addedImage) { try { await FS.remove(lastOp.addedImage); } catch (e) {} }
+    if (lastOp.removedImage) await FS.write(lastOp.removedImage, await FS.readBytes(`editor/backups/${lastOp.stamp}/${lastOp.removedImage}`));
+    logLine(`Deshecho: ${lastOp.label}`); toast('Operación deshecha: ' + lastOp.label, 'ok'); lastOp = null; H = null;
+    await reload(); syncUndo();
+  } catch (e) { toast('No se pudo deshacer: ' + e.message, 'err', 10000); }
+}
+
+/* =====================================================================
+   UTILIDADES COMUNES (mover, editar, rating, jugadores, changelog, revisor...)
+   ===================================================================== */
+const j = JSON.stringify;
+const VIEWS = {};            // cada pestaña nueva se registra aquí: {init, refresh, show}
+const TAB_GROUP = {add: 'niveles', del: 'niveles', move: 'niveles', edit: 'niveles', rating: 'datos', players: 'datos', stats: 'datos', log: 'datos', settings: 'datos', check: 'revisar', values: 'revisar', backups: 'guardar', publish: 'guardar'};
+const LEVEL_RE = /^[ \t]*\{\s*"name"\s*:/;
+const RATING_RE = /^[ \t]*\{\s*["']?level["']?\s*:/;
+const PLAYER_RE = /^[ \t]*\{\s*["']?name["']?\s*:/;
+const CHANGE_RE = /^[ \t]*\{\s*["']?date["']?\s*:/;
+const STD_LEVEL_KEYS = ['name', 'tier', 'length', 'date', 'attempts', 'worstDeath', 'enjoyment', 'luck', 'recommend', 'type', 'balance', 'video', 'notes', 'img'];
+const canon = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v)) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
+const sameLevelName = (a, b) => norm(a) === norm(b);
+
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({length: n + 1}, (_, i) => i);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+function suggestLevel(name, levels) {
+  const n = norm(name); if (!n) return null; let best = null, bd = 1e9;
+  for (const l of levels) { const d = lev(n, norm(l.name)); if (d < bd) { bd = d; best = l; } }
+  return best && bd <= Math.max(2, Math.floor(n.length * 0.25)) ? best.name : null;
+}
+function hashBytes(u8) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < u8.length; i++) { const c = u8[i]; h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + '.' + u8.length;
+}
+
+/* ---- edición de objetos de una lista ---- */
+const objRange = (text, it) => [text.indexOf('{', it.start), it.end];
+function replaceObjectAt(text, decl, startRe, idx, newObj, expected) {
+  const items = listObjects(text, decl, startRe);
+  if (expected != null && items.length !== expected) throw new Error(`${decl}: encuentro ${items.length} entradas y esperaba ${expected}. El formato no es el esperado.`);
+  if (!items[idx]) throw new Error(`${decl}: no encuentro la entrada ${idx + 1}.`);
+  const [a, b] = objRange(text, items[idx]);
+  return text.slice(0, a) + newObj + text.slice(b);
+}
+function moveLevelBlock(text, from, to, N) {
+  const items = listObjects(text, 'LEVELS', LEVEL_RE);
+  if (items.length !== N) throw new Error(`levels.js: encuentro ${items.length} niveles y esperaba ${N}.`);
+  const [a, b] = objRange(text, items[from - 1]), obj = text.slice(a, b);
+  const r = removeObjects(text, 'LEVELS', LEVEL_RE, (o, i) => i === from - 1, N);
+  if (r.removed !== 1) throw new Error('No se pudo localizar el nivel en levels.js.');
+  return insertLevel(r.text, to, obj, N - 1);
+}
+function swapLevelBlocks(text, p, qq, N) {
+  if (p > qq) [p, qq] = [qq, p];
+  const items = listObjects(text, 'LEVELS', LEVEL_RE);
+  if (items.length !== N) throw new Error(`levels.js: encuentro ${items.length} niveles y esperaba ${N}.`);
+  const [a1, b1] = objRange(text, items[p - 1]), [a2, b2] = objRange(text, items[qq - 1]);
+  return text.slice(0, a1) + text.slice(a2, b2) + text.slice(b1, a2) + text.slice(a1, b1) + text.slice(b2);
+}
+/* añade un objeto al final de una lista (con su coma) */
+function appendObject(text, decl, objText) {
+  const eol = eolOf(text), {close} = findDecl(text, decl);
+  const ls = text.lastIndexOf('\n', close) + 1;
+  if (text.slice(ls, close).trim() !== '') throw new Error(`El cierre de ${decl} no está en su propia línea.`);
+  let k = ls - 1; while (k >= 0 && /\s/.test(text[k])) k--;
+  const head = text.slice(0, k + 1) + (text[k] === ',' ? '' : ','), tail = text.slice(k + 1);
+  return head + eol + toEol('  ' + objText + ',', eol) + tail;
+}
+/* quita un objeto entero (todas sus líneas) por posición */
+function removeObjectAt(text, decl, startRe, idx, expected) {
+  const r = removeObjects(text, decl, startRe, (o, i) => i === idx, expected);
+  if (r.removed !== 1) throw new Error(`${decl}: no se pudo quitar la entrada.`);
+  return r.text;
+}
+function highlightsRange(text) {
+  const pr = findDecl(text, 'PROFILE'), region = text.slice(pr.open, pr.close + 1), m = /^[ \t]*["']?highlights["']?\s*:\s*\{/m.exec(region);
+  if (!m) return null;
+  const open = pr.open + m.index + m[0].length - 1, close = matchClose(text, open);
+  return close < 0 ? null : {open, close};
+}
+/* todas las cadenas dentro de listas [..] de una zona del texto */
+function arrayStrings(text, from, to) {
+  const out = [];
+  for (let i = from; i < to; i++) {
+    const c = text[i];
+    if (c === '/' && text[i + 1] === '/') { const n = text.indexOf('\n', i); if (n < 0) break; i = n; continue; }
+    if (c === '/' && text[i + 1] === '*') { const n = text.indexOf('*/', i + 2); if (n < 0) break; i = n + 1; continue; }
+    if (c === '"' || c === "'") { i = skipString(text, i); continue; }
+    if (c === '[') {
+      const e = matchClose(text, i); if (e < 0) break;
+      for (let k = i + 1; k < e; k++) {
+        const d = text[k];
+        if (d === '/' && text[k + 1] === '/') { const n = text.indexOf('\n', k); k = n < 0 ? e : n; continue; }
+        if (d === '/' && text[k + 1] === '*') { const n = text.indexOf('*/', k + 2); k = n < 0 ? e : n + 1; continue; }
+        if (d === '"' || d === "'") { const se = skipString(text, k); let v; try { v = new Function('return ' + text.slice(k, se + 1))(); } catch (err) { v = ''; } out.push({s: k, e: se, value: v}); k = se; }
+      }
+      i = e;
+    }
+  }
+  return out;
+}
+function profileTokens(text) {
+  const P = findDecl(text, 'PLAYERS'), out = arrayStrings(text, P.open, P.close).map(t => ({...t, where: 'players'}));
+  const hr = highlightsRange(text); if (hr) out.push(...arrayStrings(text, hr.open, hr.close).map(t => ({...t, where: 'highlights'})));
+  return out;
+}
+function applyTokenEdits(text, edits) {
+  let out = text; for (const x of [...edits].sort((a, b) => b.s - a.s)) out = out.slice(0, x.s) + x.text + out.slice(x.e + 1); return out;
+}
+const RE_RATING_NAME = /(\blevel\s*:\s*)("(?:[^"\\]|\\.)*")/g;
+const RE_CHANGE_NAMES = /(\b(?:level|a|b|above|below|pushes|brings)\s*:\s*)("(?:[^"\\]|\\.)*")/g;
+/* cambia el nombre de un nivel en jugadores, rating, paneles y changelog (no toca levels.js) */
+function renameInData(files, oldName, newName, exact = false, parts = {}) {
+  const o = norm(oldName), nq = q(newName), out = {...files}, same = v => exact ? v === oldName : norm(v) === o, on = k => parts[k] !== false;
+  if (on('profile')) out['data/profile.js'] = applyTokenEdits(files['data/profile.js'], profileTokens(files['data/profile.js']).filter(t => same(t.value)).map(t => ({s: t.s, e: t.e, text: nq})));
+  const repl = (text, re) => text.replace(re, (m, pre, str) => { let v; try { v = JSON.parse(str); } catch (e) { return m; } return same(v) ? pre + nq : m; });
+  if (on('rating')) out['data/rating.js'] = repl(files['data/rating.js'], RE_RATING_NAME);
+  if (on('changelog')) out['data/changelog.js'] = repl(files['data/changelog.js'], RE_CHANGE_NAMES);
+  return out;
+}
+/* quita un nombre de jugadores, rating y paneles (no toca levels.js ni el changelog) */
+function purgeName(files, data, name) {
+  const n = norm(name), out = {...files};
+  data.PLAYERS.forEach((p, k) => { if (Array.isArray(p.levels) && p.levels.some(v => norm(v) === n)) { const x = removeLevelFromPlayer(out['data/profile.js'], k, name); if (x && x.removed) out['data/profile.js'] = x.text; } });
+  const hl = (data.PROFILE && data.PROFILE.highlights) || {};
+  if (Object.values(hl).some(a => a.some(v => norm(v) === n))) out['data/profile.js'] = replaceHighlights(out['data/profile.js'], Object.entries(hl).map(([title, names]) => ({title, names: names.filter(v => norm(v) !== n)})));
+  if (data.RATINGS.some(r => norm(r.level) === n)) out['data/rating.js'] = removeObjects(out['data/rating.js'], 'RATINGS', RATING_RE, o => norm(o.level) === n, data.RATINGS.length).text;
+  return out;
+}
+
+/* ---- generadores de texto ---- */
+function levelObjText(o) {
+  const pairs = Object.keys(o).filter(k => o[k] !== undefined && o[k] !== null && o[k] !== '')
+    .map(k => `${q(k)}: ${k === 'enjoyment' && typeof o[k] === 'number' ? o[k].toFixed(1) : q(typeof o[k] === 'string' ? o[k].replace(/\s*\n\s*/g, ' ') : o[k])}`);
+  return `{${pairs.join(', ')}}`;
+}
+/* ordena las claves de un nivel: primero las que ya tenía (en su orden), luego las nuevas en orden estándar */
+function orderedLevel(orig, upd) {
+  const keys = [...Object.keys(orig), ...STD_LEVEL_KEYS.filter(k => !(k in orig) && k in upd), ...Object.keys(upd).filter(k => !(k in orig) && !STD_LEVEL_KEYS.includes(k))];
+  const out = {}; for (const k of keys) if (k in upd && upd[k] !== undefined && upd[k] !== null && upd[k] !== '') out[k] = upd[k]; return out;
+}
+const CL_ORDER = ['date', 'time', 'type', 'level', 'a', 'b', 'from', 'to', 'posA', 'posB', 'above', 'below', 'pushes', 'brings', 'into'];
+function entryText(e, origOrder = []) {
+  const present = k => e[k] !== undefined && e[k] !== null && e[k] !== '' && k !== 'explanation';
+  const keys = [...origOrder.filter(present), ...CL_ORDER.filter(k => present(k) && !origOrder.includes(k)), ...Object.keys(e).filter(k => present(k) && !CL_ORDER.includes(k) && !origOrder.includes(k))];
+  const f = [...new Set(keys)].map(k => `${k}: ${typeof e[k] === 'number' ? e[k] : q(e[k])}`);
+  if (!e.explanation) return `{${f.join(', ')}}`;
+  return `{${f.join(', ')},\n    explanation: ${q(String(e.explanation).replace(/\s*\n\s*/g, ' '))}\n  }`;
+}
+function playerText(p) {
+  const head = `{name: ${q(p.name)}, tag: ${q(p.tag || '')}, country: ${q(p.country || '')}`;
+  if (!p.levels) return head + '}';
+  if (!p.levels.length) return head + ', levels: []}';
+  const lines = []; let cur = '';
+  for (const n of p.levels) { const tok = q(n); if (cur && ('    ' + cur + ', ' + tok).length > 125) { lines.push('    ' + cur + ','); cur = tok; } else cur = cur ? cur + ', ' + tok : tok; }
+  lines.push('    ' + cur);
+  return head + ', levels: [\n' + lines.join('\n') + '\n  ]}';
+}
+const pointsOf = (rank, N, curve) => Math.pow(N - rank + 1, curve);
+
+/* ---- confirmación y escritura compartidas por las funciones nuevas ---- */
+async function commit(fresh, nf, {label, verify, addImage, removeImage, okMsg, quiet} = {}) {
+  const nd = evalData(nf);
+  if (verify) { const bad = verify(nd, fresh.data); if (bad.length) throw new Error('Comprobación fallida (' + bad.join(', ') + '). No se ha modificado nada.'); }
+  const changed = {}; for (const f of DATA_FILES) if (nf[f] !== fresh.files[f]) changed[f] = nf[f];
+  if (!Object.keys(changed).length && !addImage && !removeImage) { if (!quiet) toast('No había nada que cambiar.', ''); return null; }
+  const st = await backupAndWrite(changed, fresh.files, {label, ...(addImage ? {addImage} : {}), ...(removeImage ? {removeImage} : {})});
+  lastOp = {stamp: st, files: Object.keys(changed), addedImage: addImage ? addImage.path : null, removedImage: removeImage || null, label};
+  logLine(`${label}. Copia en editor/backups/${st}`);
+  if (!quiet) toast(`${okMsg || label}.\nRecarga la web (F5) para verlo.\nCopia de seguridad: editor/backups/${st}`, 'ok', 9000);
+  await reload(); syncUndo();
+  return st;
+}
+function fail(e) { logLine(e.message.split('\n')[0], 'err'); toast(e.message, 'err', 12000); }
+
+/* ---- selector de niveles reutilizable (buscador + lista) ---- */
+function makePicker(rootEl, onPick) {
+  rootEl.innerHTML = '<div class="search"><span class="ico"></span><input type="text" placeholder="Buscar nivel..." autocomplete="off"></div><ul class="plist"></ul>';
+  rootEl.querySelector('.ico').append(ico('search'));
+  const inp = rootEl.querySelector('input'), ul = rootEl.querySelector('ul'); let sel = null;
+  const render = () => {
+    if (!S) return; const f = norm(inp.value); ul.innerHTML = '';
+    S.data.LEVELS.forEach((l, i) => {
+      if (f && !norm(l.name).includes(f) && !String(i + 1).startsWith(f)) return;
+      const li = h('li', {class: sel && norm(sel) === norm(l.name) ? 'on' : '', 'data-name': l.name}, h('b', {text: '#' + (i + 1)}), h('span', {text: l.name}), h('span', {class: 'tier', style: tierStyle(l.tier.replace(/[+-]$/, '')), text: l.tier}));
+      li.addEventListener('click', () => { sel = l.name; render(); onPick && onPick(l.name); });
+      ul.append(li);
+    });
+    if (!ul.children.length) ul.append(h('li', {class: 'muted', text: 'Ningún nivel coincide.'}));
+  };
+  inp.addEventListener('input', render);
+  return {render, get value() { return sel; }, set(name) { sel = name; render(); }, clear() { sel = null; inp.value = ''; render(); }, input: inp};
+}
+/* =====================================================================
+   PESTAÑA: AÑADIR NIVEL
+   ===================================================================== */
+function tierStyle(name) { const t = S.tiers.find(x => x.name === name); return t ? `background:${t.bg};color:${t.fg}` : 'background:#444;color:#fff'; }
+function refreshLists() {
+  const D = S.data;
+  $('#dl_levels').innerHTML = D.LEVELS.map((l, i) => `<option value="${esc(l.name)}">#${i + 1}</option>`).join('');
+  for (const [id, key] of [['dl_luck', 'luck'], ['dl_rec', 'recommend'], ['dl_type', 'type'], ['dl_bal', 'balance']]) {
+    const cnt = {}; D.LEVELS.forEach(l => { if (l[key]) cnt[l[key]] = (cnt[l[key]] || 0) + 1; });
+    $('#' + id).innerHTML = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([v]) => `<option value="${esc(v)}">`).join('');
+  }
+  const sel = $('#f_imgreuse'), cur = sel.value;
+  sel.innerHTML = '<option value="">— elige un nivel —</option>' + D.LEVELS.map(l => `<option value="${esc(l.name)}">${esc(l.name)}${l.img ? '  (' + esc(l.img.split('/').pop()) + ')' : ''}</option>`).join('');
+  sel.value = cur;
+  const ps = $('#players'), checked = new Set($$('#players input:checked').map(i => +i.dataset.pi));
+  const first = !ps.dataset.built; ps.dataset.built = '1'; ps.innerHTML = '';
+  D.PLAYERS.forEach((p, i) => {
+    const has = Array.isArray(p.levels), isAbb = norm(p.name) === 'abb';
+    const cb = h('input', {type: 'checkbox', 'data-pi': i, onchange: updateAdd}); cb.disabled = !has;
+    cb.checked = has && (first ? isAbb : checked.has(i));
+    ps.append(h('label', {class: 'cb' + (has ? '' : ' dis')}, cb, h('b', {text: (p.tag ? `[${p.tag}] ` : '') + p.name}), h('small', {text: has ? (isAbb ? '(por defecto)' : '') : 'recibe todos los niveles automáticamente'})));
+  });
+  const tsel = $('#f_tier'), tcur = tsel.value;
+  tsel.innerHTML = '<option value="">— elige —</option>' + S.tiers.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('');
+  tsel.value = tcur;
+}
+let addReady = false;
+function initAdd() {
+  if (!addReady) {
+    addReady = true;
+    $('#icoSearch').append(ico('search')); $('#icoPlusPanel').append(ico('plus'));
+    $$('#tab-add input, #tab-add select, #tab-add textarea').forEach(e => { if (!e.closest('#players')) { e.addEventListener('input', updateAdd); e.addEventListener('change', updateAdd); } });
+    $$('input[name=imgmode]').forEach(r => r.addEventListener('change', () => { syncImgBoxes(); updateAdd(); }));
+    $('#f_imgfile').addEventListener('change', () => {
+      const f = $('#f_imgfile').files[0], p = $('#imgPrev');
+      if (p.dataset.url) URL.revokeObjectURL(p.dataset.url);
+      if (f) { p.dataset.url = URL.createObjectURL(f); p.src = p.dataset.url; p.classList.remove('hidden'); } else p.classList.add('hidden');
+    });
+    $('#f_above').addEventListener('change', () => { const l = S.data.LEVELS.findIndex(x => norm(x.name) === norm($('#f_above').value)); if (l >= 0) { $('#f_rank').value = l + 1; $('#f_below').value = ''; updateAdd(); } });
+    $('#f_below').addEventListener('change', () => { const l = S.data.LEVELS.findIndex(x => norm(x.name) === norm($('#f_below').value)); if (l >= 0) { $('#f_rank').value = l + 2; $('#f_above').value = ''; updateAdd(); } });
+    $('#f_rank').addEventListener('input', () => { $('#f_above').value = ''; $('#f_below').value = ''; });
+    $('#btnApply').addEventListener('click', applyAdd);
+    $('#btnClear').addEventListener('click', async () => { if (await ask({title: 'Vaciar el formulario', lines: ['Se borrarán todos los datos que has escrito.'], ok: 'Vaciar'})) resetAdd(); });
+    $$('.btn-undo').forEach(b => b.addEventListener('click', undoLast));
+    $$('#tabs .drop a').forEach(x => x.addEventListener('click', () => { showTab(x.dataset.tab); if (document.activeElement) document.activeElement.blur(); }));
+  }
+  refreshLists(); resetAdd(); syncUndo();
+}
+function showTab(t) {
+  $$('#tabs .nav-group').forEach(g => g.classList.toggle('on', g.dataset.g === TAB_GROUP[t]));
+  $$('#tabs .drop a').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
+  for (const k of Object.keys(TAB_GROUP)) $('#tab-' + k).classList.toggle('hidden', k !== t);
+  const v = VIEWS[t]; if (v && v.show) v.show();
+  window.scrollTo(0, 0);
+}
+function syncImgBoxes() {
+  const m = $('input[name=imgmode]:checked').value;
+  $('#imgUploadBox').classList.toggle('hidden', m !== 'upload'); $('#imgReuseBox').classList.toggle('hidden', m !== 'reuse');
+}
+function resetAdd() {
+  for (const id of ['f_name', 'f_length', 'f_attempts', 'f_worst', 'f_enjoy', 'f_luck', 'f_rec', 'f_type', 'f_bal', 'f_video', 'f_notes', 'f_rank', 'f_above', 'f_below', 'f_gp', 'f_deco', 'f_song', 'f_cl_time', 'f_cl_expl']) $('#' + id).value = '';
+  $('#f_tier').value = ''; $('#f_mod').value = ''; $('#f_date').value = today(); $('#f_cl_date').value = today();
+  $('#f_imgfile').value = ''; $('#imgPrev').classList.add('hidden'); $('#f_imgreuse').value = '';
+  $('input[name=imgmode][value=upload]').checked = true; $('#f_rate_on').checked = true; $('#f_cl_on').checked = true; $('#f_cl_push').checked = true;
+  $$('#players input').forEach(cb => { const p = S.data.PLAYERS[+cb.dataset.pi]; cb.checked = Array.isArray(p.levels) && norm(p.name) === 'abb'; });
+  syncImgBoxes(); updateAdd();
+}
+function readForm() {
+  const v = id => $('#' + id).value.trim(), num = id => { const s = v(id).replace(',', '.'); return s === '' ? null : Number(s); };
+  return {
+    name: v('f_name'), tierBase: v('f_tier'), tierMod: v('f_mod'), length: v('f_length'), date: v('f_date'), attempts: num('f_attempts'), worstDeath: v('f_worst'),
+    enjoyment: num('f_enjoy'), luck: v('f_luck'), recommend: v('f_rec'), type: v('f_type'), balance: v('f_bal'), video: v('f_video'), notes: v('f_notes'),
+    imgMode: $('input[name=imgmode]:checked').value, imgFile: $('#f_imgfile').files[0] || null, imgReuse: v('f_imgreuse'),
+    rank: num('f_rank'), rateOn: $('#f_rate_on').checked, rating: {gameplay: num('f_gp'), deco: num('f_deco'), song: num('f_song')},
+    players: $$('#players input:checked').map(i => +i.dataset.pi),
+    clOn: $('#f_cl_on').checked, clDate: v('f_cl_date'), clTime: v('f_cl_time'), clPush: $('#f_cl_push').checked, clExpl: v('f_cl_expl'),
+  };
+}
+function updateAdd() {
+  if (!S) return;
+  const F = readForm(), D = S.data, N = D.LEVELS.length, {errors, warnings} = validateAdd(S, F);
+  $('#tierBadge').textContent = F.tierBase ? F.tierBase + F.tierMod : ''; $('#tierBadge').style.cssText = F.tierBase ? tierStyle(F.tierBase) : '';
+  $('#tierBadge').parentElement.classList.toggle('hidden', !F.tierBase);
+  $('#rateBox').classList.toggle('hidden', !F.rateOn); $('#clBox').classList.toggle('hidden', !F.clOn);
+  const rv = F.rating, w = D.RATING_WEIGHTS;
+  $('#f_rate_final').value = (rv.gameplay != null && rv.deco != null && rv.song != null) ? (rv.gameplay * w.gameplay + rv.deco * w.deco + rv.song * w.song).toFixed(2) : '';
+  $('#rateHint').textContent = `Nota final = Gameplay ${Math.round(w.gameplay * 100)}% + Deco ${Math.round(w.deco * 100)}% + Song ${Math.round(w.song * 100)}%.`;
+  $('#f_name').classList.toggle('bad', !!F.name && D.LEVELS.some(l => norm(l.name) === norm(F.name)));
+  const rankOk = Number.isInteger(F.rank) && F.rank >= 1 && F.rank <= N + 1;
+  const nb = $('#neighbors'); nb.innerHTML = '';
+  if (rankOk) {
+    const sim = D.LEVELS.map((l, i) => ({rank: i + (i + 1 >= F.rank ? 2 : 1), name: l.name})); sim.splice(F.rank - 1, 0, {rank: F.rank, name: F.name || '(nivel nuevo)', isNew: true});
+    const a = Math.max(0, F.rank - 1 - 3), b = Math.min(sim.length, F.rank - 1 + 4);
+    if (a > 0) nb.append(h('li', {class: 'gap', text: '...'}));
+    sim.slice(a, b).forEach(x => nb.append(h('li', {class: x.isNew ? 'new' : ''}, h('b', {text: '#' + x.rank}), x.name)));
+    if (b < sim.length) nb.append(h('li', {class: 'gap', text: '...'}));
+  }
+  const plan = rankOk ? buildAddPlan(S, F) : null;
+  const pr = $('#pushRow');
+  if (plan && plan.pushes) { pr.classList.remove('hidden'); $('#pushText').textContent = `Añadir «This pushes ${plan.pushes} into the Extended List»`; } else pr.classList.add('hidden');
+  const li = [];
+  if (errors.length) li.push(`<ul class="msg">${errors.map(e => `<li class="err">${esc(e)}</li>`).join('')}</ul>`);
+  if (warnings.length) li.push(`<ul class="msg">${warnings.map(e => `<li class="warn">${esc(e)}</li>`).join('')}</ul>`);
+  if (plan) {
+    const items = [`<span class="file">data/levels.js</span> nivel nuevo en el puesto #${F.rank} (${N} a ${N + 1} niveles)`];
+    if (plan.imgPath) items.push(`<span class="file">${esc(plan.imgPath)}</span> imagen nueva`);
+    else if (plan.level.img) items.push(`Banner: reutiliza <span class="file">${esc(plan.level.img)}</span>`);
+    const ps = F.players.map(i => D.PLAYERS[i].name); if (ps.length) items.push(`<span class="file">data/profile.js</span> se añade a ${esc(ps.join(', '))}`);
+    if (F.rateOn && plan.final != null && !Number.isNaN(plan.final)) items.push(`<span class="file">data/rating.js</span> nota ${plan.final.toFixed(2)}`);
+    if (F.clOn) items.push(`<span class="file">data/changelog.js</span> anuncio nuevo arriba del todo`);
+    li.push(`<ul class="kv">${items.map(x => `<li>${x}</li>`).join('')}</ul>`);
+    li.push(`<p class="hint">Valdrá <b>${plan.points.toFixed(2)}</b> puntos${F.rank <= N ? `. Los niveles desde el #${F.rank} bajan un puesto y sus puntos se recalculan solos` : ''}.${plan.pushes ? ` Empuja a <b>${esc(plan.pushes)}</b> a la Extended List.` : ''}</p>`);
+    if (plan.cl) li.push(`<div class="card">${esc(clSentence(plan.cl))}</div>`);
+  } else li.push(`<p class="hint">Rellena el nombre, el tier y el puesto para ver aquí qué se va a cambiar.</p>`);
+  $('#sumBody').innerHTML = li.join('');
+  $('#btnApply').disabled = errors.length > 0;
+}
+
+async function applyAdd() {
+  const btn = $('#btnApply'); btn.disabled = true;
+  try {
+    const F = readForm(), fresh = await loadAll(), v = validateAdd(fresh, F);
+    if (v.errors.length) throw new Error(v.errors.join('\n'));
+    if (v.warnings.length && !(await ask({title: 'Avisos', lines: [{list: v.warnings}, '¿Añadir el nivel igualmente?'], ok: 'Añadir igualmente'}))) { btn.disabled = false; return; }
+    const plan = buildAddPlan(fresh, F), old = fresh.files, nf = {...old};
+    nf['data/levels.js'] = insertLevel(old['data/levels.js'], F.rank, levelLine(plan.level), fresh.data.LEVELS.length);
+    for (const i of F.players) { const t = addLevelToPlayer(nf['data/profile.js'], i, F.name); if (t != null) nf['data/profile.js'] = t; }
+    if (F.rateOn) nf['data/rating.js'] = insertAtTop(old['data/rating.js'], 'RATINGS', ratingLine(F.name, F.rating));
+    if (plan.cl) nf['data/changelog.js'] = insertAtTop(old['data/changelog.js'], 'CHANGELOG', changelogBlock(plan.cl));
+    // comprobación ANTES de escribir nada
+    const nd = evalData(nf), n = norm(F.name), bad = [];
+    if (nd.LEVELS.length !== fresh.data.LEVELS.length + 1) bad.push('número de niveles');
+    if (!nd.LEVELS[F.rank - 1] || norm(nd.LEVELS[F.rank - 1].name) !== n) bad.push('posición del nivel');
+    for (const i of F.players) if (Array.isArray(fresh.data.PLAYERS[i].levels) && !nd.PLAYERS[i].levels.some(x => norm(x) === n)) bad.push('jugador ' + fresh.data.PLAYERS[i].name);
+    if (F.rateOn && (!nd.RATINGS[0] || norm(nd.RATINGS[0].level) !== n)) bad.push('rating');
+    if (plan.cl && (!nd.CHANGELOG[0] || norm(nd.CHANGELOG[0].level) !== n || nd.CHANGELOG[0].to !== F.rank)) bad.push('changelog');
+    if (nd.PLAYERS.length !== fresh.data.PLAYERS.length || nd.RATINGS.length !== fresh.data.RATINGS.length + (F.rateOn ? 1 : 0) || nd.CHANGELOG.length !== fresh.data.CHANGELOG.length + (plan.cl ? 1 : 0)) bad.push('recuento de datos');
+    if (bad.length) throw new Error('Comprobación fallida (' + bad.join(', ') + '). No se ha modificado nada.');
+    const changed = {}; for (const f of DATA_FILES) if (nf[f] !== old[f]) changed[f] = nf[f];
+    const st = await backupAndWrite(changed, old, {label: `Añadir «${F.name}»`, ...(plan.imgPath ? {addImage: {path: plan.imgPath, file: F.imgFile}} : {})});
+    lastOp = {stamp: st, files: Object.keys(changed), addedImage: plan.imgPath || null, removedImage: null, label: `Añadir «${F.name}»`};
+    logLine(`Añadido «${F.name}» en el #${F.rank}. Copia en editor/backups/${st}`);
+    toast(`«${F.name}» añadido en el #${F.rank}.\nRecarga la web (F5) para verlo.\nCopia de seguridad: editor/backups/${st}`, 'ok', 9000);
+    await reload(); resetAdd(); syncUndo();
+  } catch (e) { logLine(e.message.split('\n')[0], 'err'); toast(e.message, 'err', 12000); updateAdd(); }
+}
+
+/* =====================================================================
+   PESTAÑA: ELIMINAR NIVEL
+   ===================================================================== */
+let DS = {name: null}, delReady = false;
+function initDel() {
+  if (!delReady) {
+    delReady = true;
+    $('#d_search').addEventListener('input', renderDelList);
+    $('#btnDelete').addEventListener('click', applyDelete);
+  }
+  DS.name = null; $('#d_search').value = ''; renderDelList(); renderDelDetail(); updateDel();
+}
+function renderDelList() {
+  const ul = $('#d_list'), f = norm($('#d_search').value); ul.innerHTML = '';
+  S.data.LEVELS.forEach((l, i) => {
+    if (f && !norm(l.name).includes(f) && !String(i + 1).startsWith(f)) return;
+    const li = h('li', {class: DS.name && norm(DS.name) === norm(l.name) ? 'on' : '', 'data-name': l.name}, h('b', {text: '#' + (i + 1)}), h('span', {text: l.name}), h('span', {class: 'tier', style: tierStyle(l.tier.replace(/[+-]$/, '')), text: l.tier}));
+    li.addEventListener('click', () => { DS.name = l.name; renderDelList(); renderDelDetail(); updateDel(); });
+    ul.append(li);
+  });
+  if (!ul.children.length) ul.append(h('li', {class: 'muted', text: 'Ningún nivel coincide.'}));
+}
+function renderDelDetail() {
+  const box = $('#d_detail'); box.innerHTML = '';
+  if (!DS.name || !S.data.LEVELS.some(l => norm(l.name) === norm(DS.name))) { DS.name = null; box.innerHTML = '<p class="hint" style="text-align:center">Elige un nivel de la lista de arriba para ver qué se eliminaría.</p>'; return; }
+  const plan = buildDeletePlan(S, {name: DS.name}), lv = plan.lv;
+  const cb = (id, checked, disabled, html) => `<label class="cb${disabled ? ' dis' : ''}"><input type="checkbox" id="${id}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}> <span>${html}</span></label>`;
+  const parts = [];
+  parts.push(`<div class="lvhead"><h3>${esc(lv.name)}</h3><span class="tier" style="${tierStyle(lv.tier.replace(/[+-]$/, ''))}">${esc(lv.tier)}</span><span class="muted">Puesto #${plan.rank} de ${plan.N}</span></div>`);
+  parts.push(`<ul class="kv"><li><span class="file">data/levels.js</span> Se quita del ranking. ${plan.rank < plan.N ? `Los ${plan.N - plan.rank} niveles de abajo suben un puesto y sus puntos se recalculan solos.` : 'Era el último de la lista.'}${plan.brings ? ` <b>${esc(plan.brings)}</b> pasa de la Extended List a la Main List.` : ''}</li></ul>`);
+  parts.push(cb('d_players', plan.players.length > 0, plan.players.length === 0, plan.players.length ? `Quitarlo de las listas de ${plan.players.length === 1 ? 'este jugador' : 'estos jugadores'}: <b>${esc(plan.players.map(p => p.name).join(', '))}</b>` : 'Ningún jugador lo tiene en su lista.'));
+  parts.push(cb('d_rating', plan.rating, !plan.rating, plan.rating ? 'Quitar su valoración de la página Rating' : 'No tiene valoración en Rating.'));
+  parts.push(cb('d_hl', plan.hl.length > 0, plan.hl.length === 0, plan.hl.length ? `Quitarlo de los paneles de Abb's Stats: <b>${esc(plan.hl.map(x => `${x.title} (#${x.pos})`).join(', '))}</b>` : 'No aparece en ningún panel de Abb\'s Stats.'));
+  const hasImg = !!lv.img;
+  parts.push(cb('d_img', false, !hasImg || plan.shared > 0, !hasImg ? 'No tiene banner.' : plan.shared > 0 ? `Borrar el banner <span class="file">${esc(lv.img)}</span> (no se puede: lo usan ${plan.shared} nivel${plan.shared > 1 ? 'es' : ''} más)` : `Borrar también el banner <span class="file">${esc(lv.img)}</span>`));
+  parts.push(`<hr style="border:0;border-top:1px solid var(--border);margin:12px 0">`);
+  const sup = S.supportsRemoved;
+  parts.push(cb('d_cl', sup, !sup, sup ? 'Anunciar la eliminación en el Changelog' : 'Anunciar la eliminación en el Changelog (no disponible: actualiza js/app.js)'));
+  parts.push(`<div id="d_clBox"><div class="row"><label class="fi"><span>Fecha del anuncio</span><input type="date" id="d_cl_date" value="${today()}"></label><label class="fi"><span>Hora (opcional)</span><input type="time" id="d_cl_time"></label></div><label class="fi"><span>Explicación (opcional, sale desplegable)</span><textarea id="d_cl_expl"></textarea></label></div>`);
+  if (plan.mentions) parts.push(`<p class="hint">${plan.mentions} anuncio${plan.mentions > 1 ? 's' : ''} antiguo${plan.mentions > 1 ? 's' : ''} del Changelog mencionan este nivel. Se conservan: en la web su nombre saldrá sin enlace.</p>`);
+  box.innerHTML = parts.join('');
+  $$('input,textarea', box).forEach(e => { e.addEventListener('input', updateDel); e.addEventListener('change', updateDel); });
+}
+function readDel() {
+  const cb = id => { const e = $('#' + id); return !!e && e.checked && !e.disabled; }, val = id => { const e = $('#' + id); return e ? e.value.trim() : ''; };
+  return {name: DS.name, players: cb('d_players'), rating: cb('d_rating'), hl: cb('d_hl'), img: cb('d_img'), clOn: cb('d_cl'), clDate: val('d_cl_date'), clTime: val('d_cl_time'), clExpl: val('d_cl_expl')};
+}
+function updateDel() {
+  if (!S) return;
+  const F = readDel(), {errors} = validateDelete(S, F), plan = F.name ? buildDeletePlan(S, F) : null;
+  if ($('#d_clBox')) $('#d_clBox').classList.toggle('hidden', !F.clOn);
+  const li = [];
+  if (DS.name && errors.length) li.push(`<ul class="msg">${errors.map(e => `<li class="err">${esc(e)}</li>`).join('')}</ul>`);
+  if (plan) {
+    const items = [`<span class="file">data/levels.js</span> se elimina «${esc(plan.lv.name)}» (#${plan.rank}; ${plan.N} a ${plan.N - 1} niveles)`];
+    if (F.players && plan.players.length) items.push(`<span class="file">data/profile.js</span> se quita de ${esc(plan.players.map(p => p.name).join(', '))}`);
+    if (F.hl && plan.hl.length) items.push(`<span class="file">data/profile.js</span> se quita de ${plan.hl.length} panel${plan.hl.length > 1 ? 'es' : ''} de Stats`);
+    if (F.rating && plan.rating) items.push(`<span class="file">data/rating.js</span> se quita su valoración`);
+    if (F.clOn) items.push(`<span class="file">data/changelog.js</span> anuncio nuevo arriba del todo`);
+    if (F.img && plan.lv.img) items.push(`<span class="file">${esc(plan.lv.img)}</span> se borra`);
+    li.push(`<ul class="kv">${items.map(x => `<li>${x}</li>`).join('')}</ul>`);
+    if (F.clOn && plan.cl) li.push(`<div class="card">${esc(clSentence(plan.cl))}</div>`);
+    li.push(`<p class="hint">Antes de eliminar se guarda una copia de seguridad y podrás deshacerlo.</p>`);
+  } else li.push(`<p class="hint">Aquí verás el resumen de lo que se va a eliminar.</p>`);
+  $('#d_sum').innerHTML = li.join('');
+  $('#btnDelete').disabled = !DS.name || errors.length > 0;
+}
+async function applyDelete() {
+  const btn = $('#btnDelete'); btn.disabled = true;
+  try {
+    const F = readDel(), fresh = await loadAll(), v = validateDelete(fresh, F); if (v.errors.length) throw new Error(v.errors.join('\n'));
+    const plan = buildDeletePlan(fresh, F), n = norm(plan.lv.name);
+    const lines = [`Vas a eliminar «${plan.lv.name}» (#${plan.rank}) de la lista.`, 'Los niveles de abajo suben un puesto.'];
+    if (F.players && plan.players.length) lines.push(`Se quitará de las listas de: ${plan.players.map(p => p.name).join(', ')}.`);
+    if (F.img && plan.lv.img) lines.push(`Se borrará el archivo ${plan.lv.img}.`);
+    lines.push('Se guarda una copia de seguridad y puedes deshacerlo.');
+    if (!(await ask({title: 'Eliminar nivel', lines, ok: 'Eliminar', danger: true}))) { btn.disabled = false; return; }
+    const old = fresh.files, nf = {...old};
+    const r = removeObjects(old['data/levels.js'], 'LEVELS', /^[ \t]*\{\s*"name"\s*:/, (o, i) => i === plan.rank - 1, fresh.data.LEVELS.length);
+    if (r.removed !== 1) throw new Error('No se pudo localizar el nivel en levels.js.');
+    nf['data/levels.js'] = r.text;
+    let affected = {};
+    if (F.players) for (const p of plan.players) { const x = removeLevelFromPlayer(nf['data/profile.js'], p.k, plan.lv.name); if (x && x.removed) { nf['data/profile.js'] = x.text; affected[p.k] = x.removed; } }
+    if (F.hl && plan.hl.length) {
+      const panels = Object.entries(fresh.data.PROFILE.highlights).map(([title, names]) => ({title, names: names.filter(x => norm(x) !== n)}));
+      nf['data/profile.js'] = replaceHighlights(nf['data/profile.js'], panels);
+    }
+    if (F.rating && plan.rating) nf['data/rating.js'] = removeObjects(old['data/rating.js'], 'RATINGS', /^[ \t]*\{\s*["']?level["']?\s*:/, o => norm(o.level) === n, fresh.data.RATINGS.length).text;
+    if (plan.cl) nf['data/changelog.js'] = insertAtTop(old['data/changelog.js'], 'CHANGELOG', changelogBlock(plan.cl));
+    // comprobación ANTES de escribir nada
+    const nd = evalData(nf), bad = [], D0 = fresh.data;
+    if (JSON.stringify(nd.LEVELS.map(l => l.name)) !== JSON.stringify(D0.LEVELS.filter((l, i) => i !== plan.rank - 1).map(l => l.name))) bad.push('lista de niveles');
+    D0.PLAYERS.forEach((p, k) => {
+      if (!Array.isArray(p.levels)) return;
+      const exp = (F.players && affected[k]) ? p.levels.filter(x => norm(x) !== n) : p.levels;
+      if (JSON.stringify(nd.PLAYERS[k].levels) !== JSON.stringify(exp)) bad.push('jugador ' + p.name);
+    });
+    const expHL = Object.fromEntries(Object.entries((D0.PROFILE && D0.PROFILE.highlights) || {}).map(([t, a]) => [t, (F.hl && plan.hl.length) ? a.filter(x => norm(x) !== n) : a]));
+    if (JSON.stringify(nd.PROFILE.highlights || {}) !== JSON.stringify(expHL)) bad.push('paneles de Stats');
+    const expR = (F.rating && plan.rating) ? D0.RATINGS.filter(r2 => norm(r2.level) !== n) : D0.RATINGS;
+    if (JSON.stringify(nd.RATINGS) !== JSON.stringify(expR)) bad.push('ratings');
+    if (nd.CHANGELOG.length !== D0.CHANGELOG.length + (plan.cl ? 1 : 0) || (plan.cl && nd.CHANGELOG[0].type !== 'removed')) bad.push('changelog');
+    if (nd.PLAYERS.length !== D0.PLAYERS.length) bad.push('número de jugadores');
+    if (bad.length) throw new Error('Comprobación fallida (' + bad.join(', ') + '). No se ha modificado nada.');
+    const changed = {}; for (const f of DATA_FILES) if (nf[f] !== old[f]) changed[f] = nf[f];
+    const rmImg = (F.img && plan.lv.img && plan.shared === 0) ? plan.lv.img : null;
+    const st = await backupAndWrite(changed, old, {label: `Eliminar «${plan.lv.name}»`, ...(rmImg ? {removeImage: rmImg} : {})});
+    lastOp = {stamp: st, files: Object.keys(changed), addedImage: null, removedImage: rmImg, label: `Eliminar «${plan.lv.name}»`};
+    logLine(`Eliminado «${plan.lv.name}» (era el #${plan.rank}). Copia en editor/backups/${st}`);
+    toast(`«${plan.lv.name}» eliminado.\nRecarga la web (F5) para verlo.\nCopia de seguridad: editor/backups/${st}`, 'ok', 9000);
+    DS.name = null; await reload(); syncUndo();
+  } catch (e) { logLine(e.message.split('\n')[0], 'err'); toast(e.message, 'err', 12000); updateDel(); }
+}
+
+/* =====================================================================
+   PESTAÑA: MOVER NIVEL (subir, bajar o intercambiar)
+   ===================================================================== */
+let MV = {name: null}, mPicker = null;
+function buildMovePlan(S, F) {
+  const D = S.data, L = D.LEVELS, N = L.length, i = L.findIndex(l => sameLevelName(l.name, F.name || '')); if (i < 0) return null;
+  const lv = L[i], from = i + 1, plan = {lv, from, N, mode: F.mode};
+  const cl = o => F.clOn ? {date: F.clDate, time: F.clTime, explanation: F.clExpl, ...o} : null;
+  if (F.mode === 'swap') {
+    const k = L.findIndex(l => sameLevelName(l.name, F.other || '')); if (k < 0 || k === i) return {...plan, bad: true};
+    const p = Math.min(i, k) + 1, qq = Math.max(i, k) + 1, x = L[p - 1], y = L[qq - 1];   // x estaba arriba, y abajo
+    const pushes = (p <= D.MAIN && qq > D.MAIN) ? x.name : null;
+    const order = L.map(l => l.name); order[p - 1] = y.name; order[qq - 1] = x.name;
+    return {...plan, p, qq, x, y, pushes, order, cl: cl({type: 'swap', a: y.name, posA: p, b: x.name, posB: qq, pushes: F.clPush ? pushes : null})};
+  }
+  const to = F.rank; if (!Number.isInteger(to) || to < 1 || to > N || to === from) return {...plan, bad: true};
+  const arr = L.filter((_, k) => k !== i); arr.splice(to - 1, 0, lv);
+  const below = to > 1 ? arr[to - 2].name : null, above = to < N ? arr[to].name : null, type = to < from ? 'raised' : 'lowered';
+  let pushes = null;
+  if (type === 'raised' && from > D.MAIN && to <= D.MAIN) pushes = L[D.MAIN - 1].name;
+  if (type === 'lowered' && from <= D.MAIN && to > D.MAIN) pushes = lv.name;
+  return {...plan, to, type, above, below, pushes, order: arr.map(l => l.name), pts: [pointsOf(from, N, D.POINTS_CURVE), pointsOf(to, N, D.POINTS_CURVE)],
+    cl: cl({type, level: lv.name, from, to, above, below, pushes: F.clPush ? pushes : null})};
+}
+function validateMove(S, F) {
+  const E = [];
+  if (!F.name) { E.push('Elige el nivel que quieres mover.'); return {errors: E}; }
+  const N = S.data.LEVELS.length;
+  if (F.mode === 'move') {
+    const from = S.data.LEVELS.findIndex(l => sameLevelName(l.name, F.name)) + 1;
+    if (F.rank == null || !Number.isInteger(F.rank) || F.rank < 1 || F.rank > N) E.push(`El nuevo puesto debe ser un número entre 1 y ${N}.`);
+    else if (F.rank === from) E.push('Ese es el puesto que ya tiene.');
+  } else {
+    if (!F.other) E.push('Elige con qué nivel intercambiarlo.');
+    else if (!S.data.LEVELS.some(l => sameLevelName(l.name, F.other))) E.push('El segundo nivel no existe en la lista.');
+    else if (sameLevelName(F.other, F.name)) E.push('Elige un nivel distinto.');
+  }
+  if (F.clOn && !F.clDate) E.push('El anuncio del changelog necesita fecha.');
+  return {errors: E};
+}
+function readMove() {
+  const v = id => $('#' + id).value.trim(), r = v('m_rank');
+  return {name: MV.name, mode: $('input[name=mmode]:checked').value, rank: r === '' ? null : Number(r), other: v('m_other'), clOn: $('#m_cl_on').checked, clDate: v('m_cl_date'), clTime: v('m_cl_time'), clPush: $('#m_cl_push').checked, clExpl: v('m_cl_expl')};
+}
+function nbRows(ul, arr, hi) {
+  ul.innerHTML = ''; const a = Math.max(0, hi - 3), b = Math.min(arr.length, hi + 4);
+  if (a > 0) ul.append(h('li', {class: 'gap', text: '...'}));
+  for (let k = a; k < b; k++) ul.append(h('li', {class: k === hi ? 'new' : ''}, h('b', {text: '#' + (k + 1)}), arr[k]));
+  if (b < arr.length) ul.append(h('li', {class: 'gap', text: '...'}));
+}
+function updateMove() {
+  if (!S) return;
+  const F = readMove(), D = S.data, {errors} = validateMove(S, F), plan = F.name ? buildMovePlan(S, F) : null, ok = plan && !plan.bad;
+  $('#m_moveBox').classList.toggle('hidden', F.mode !== 'move'); $('#m_swapBox').classList.toggle('hidden', F.mode !== 'swap');
+  $('#m_clBox').classList.toggle('hidden', !F.clOn);
+  $('#btnMove').textContent = F.mode === 'swap' ? 'Intercambiar niveles' : 'Mover nivel';
+  const nb = $('#m_neighbors'); nb.innerHTML = '';
+  if (ok && F.mode === 'move') nbRows(nb, plan.order, plan.to - 1);
+  const sv = $('#m_swapView'); sv.innerHTML = '';
+  if (ok && F.mode === 'swap') { sv.append(h('li', {}, h('b', {text: '#' + plan.p}), `${plan.x.name} pasa al #${plan.qq}`)); sv.append(h('li', {}, h('b', {text: '#' + plan.qq}), `${plan.y.name} pasa al #${plan.p}`)); }
+  const pr = $('#m_pushRow');
+  if (ok && plan.pushes) { pr.classList.remove('hidden'); $('#m_pushText').textContent = `Añadir «This pushes ${plan.pushes} into the Extended List»`; } else pr.classList.add('hidden');
+  const li = [];
+  if (F.name && errors.length) li.push(`<ul class="msg">${errors.map(e => `<li class="err">${esc(e)}</li>`).join('')}</ul>`);
+  if (ok) {
+    const items = [`<span class="file">data/levels.js</span> ${F.mode === 'swap' ? `«${esc(plan.x.name)}» (#${plan.p}) y «${esc(plan.y.name)}» (#${plan.qq}) se intercambian` : `«${esc(plan.lv.name)}» pasa del #${plan.from} al #${plan.to}`}`];
+    if (plan.cl) items.push(`<span class="file">data/changelog.js</span> anuncio nuevo arriba del todo`);
+    li.push(`<ul class="kv">${items.map(x => `<li>${x}</li>`).join('')}</ul>`);
+    if (F.mode === 'move') li.push(`<p class="hint">Puntos de «${esc(plan.lv.name)}»: <b>${plan.pts[0].toFixed(2)}</b> a <b>${plan.pts[1].toFixed(2)}</b>. Los niveles entre el #${Math.min(plan.from, plan.to)} y el #${Math.max(plan.from, plan.to)} se desplazan un puesto y sus puntos se recalculan solos.${plan.pushes ? ` Cruza la frontera Main/Extended: <b>${esc(plan.pushes)}</b> pasa a la Extended List.` : ''}</p>`);
+    else li.push(`<p class="hint">Cada nivel toma los puntos del puesto del otro.${plan.pushes ? ` Cruza la frontera Main/Extended: <b>${esc(plan.pushes)}</b> pasa a la Extended List.` : ''}</p>`);
+    if (plan.cl) li.push(`<div class="card">${esc(clSentence(plan.cl))}</div>`);
+  } else if (!F.name) li.push('<p class="hint">Elige un nivel de la lista para empezar.</p>');
+  $('#m_sum').innerHTML = li.join('');
+  $('#btnMove').disabled = !!errors.length;
+}
+async function applyMove() {
+  const btn = $('#btnMove'); btn.disabled = true;
+  try {
+    const F = readMove(), fresh = await loadAll(), v = validateMove(fresh, F); if (v.errors.length) throw new Error(v.errors.join('\n'));
+    const plan = buildMovePlan(fresh, F), old = fresh.files, nf = {...old}, N = plan.N;
+    nf['data/levels.js'] = F.mode === 'swap' ? swapLevelBlocks(old['data/levels.js'], plan.p, plan.qq, N) : moveLevelBlock(old['data/levels.js'], plan.from, plan.to, N);
+    if (plan.cl) nf['data/changelog.js'] = insertAtTop(old['data/changelog.js'], 'CHANGELOG', '  ' + entryText(plan.cl) + ',');
+    const byName = Object.fromEntries(fresh.data.LEVELS.map(l => [l.name, l]));
+    const label = F.mode === 'swap' ? `Intercambiar «${plan.x.name}» y «${plan.y.name}»` : `Mover «${plan.lv.name}» del #${plan.from} al #${plan.to}`;
+    await commit(fresh, nf, {label, okMsg: label, verify: nd => {
+      const bad = [];
+      if (j(nd.LEVELS.map(l => l.name)) !== j(plan.order)) bad.push('orden de niveles');
+      if (canon(nd.LEVELS) !== canon(plan.order.map(n => byName[n]))) bad.push('datos de niveles');
+      if (nd.CHANGELOG.length !== fresh.data.CHANGELOG.length + (plan.cl ? 1 : 0) || (plan.cl && nd.CHANGELOG[0].type !== plan.cl.type)) bad.push('changelog');
+      return bad;
+    }});
+    mPicker.clear(); MV.name = null; for (const id of ['m_rank', 'm_above', 'm_below', 'm_other', 'm_cl_expl', 'm_cl_time']) $('#' + id).value = ''; updateMove();
+  } catch (e) { fail(e); updateMove(); }
+}
+VIEWS.move = {
+  init() {
+    mPicker = makePicker($('#m_pick'), name => { MV.name = name; updateMove(); }); mPicker.render();
+    $$('#tab-move input, #tab-move textarea').forEach(e => { e.addEventListener('input', updateMove); e.addEventListener('change', updateMove); });
+    $('#m_above').addEventListener('change', () => { const k = S.data.LEVELS.findIndex(l => sameLevelName(l.name, $('#m_above').value)); if (k >= 0) { const from = S.data.LEVELS.findIndex(l => sameLevelName(l.name, MV.name || '')); $('#m_rank').value = k + 1 - (from >= 0 && from < k ? 1 : 0); $('#m_below').value = ''; updateMove(); } });
+    $('#m_below').addEventListener('change', () => { const k = S.data.LEVELS.findIndex(l => sameLevelName(l.name, $('#m_below').value)); if (k >= 0) { const from = S.data.LEVELS.findIndex(l => sameLevelName(l.name, MV.name || '')); $('#m_rank').value = k + 2 - (from >= 0 && from < k ? 1 : 0); $('#m_above').value = ''; updateMove(); } });
+    $('#m_rank').addEventListener('input', () => { $('#m_above').value = ''; $('#m_below').value = ''; });
+    $('#btnMove').addEventListener('click', applyMove);
+    $('#m_cl_date').value = today();
+    updateMove();
+  },
+  refresh() { if (MV.name && !S.data.LEVELS.some(l => sameLevelName(l.name, MV.name))) { MV.name = null; mPicker.clear(); } mPicker.render(); updateMove(); },
+};
+/* =====================================================================
+   PESTAÑA: EDITAR NIVEL
+   ===================================================================== */
+let ED = {name: null}, ePicker = null;
+const EDIT_FORM = `<section class="panel hidden" id="e_form"><h2>Datos del nivel</h2>
+  <div class="row r2">
+    <label class="fi"><span>Nombre <b>*</b></span><input type="text" id="e_name" autocomplete="off"></label>
+    <label class="fi"><span>Tier <b>*</b></span><div class="inline"><select id="e_tier" style="flex:1"></select><select id="e_mod" style="width:80px"><option value="">—</option><option value="+">+</option><option value="-">−</option></select></div></label>
+  </div>
+  <label class="cb hidden" id="e_refsRow"><input type="checkbox" id="e_refs" checked> Cambiar también el nombre en las listas de jugadores, rating, paneles de Stats y anuncios del Changelog</label>
+  <div class="row">
+    <label class="fi"><span>Duración</span><input type="text" id="e_length" autocomplete="off"></label>
+    <label class="fi"><span>Fecha completado</span><input type="date" id="e_date"></label>
+    <label class="fi"><span>Intentos</span><input type="number" id="e_attempts" min="0" step="1"></label>
+    <label class="fi"><span>Peor muerte</span><input type="text" id="e_worst" autocomplete="off"></label>
+    <label class="fi"><span>Disfrute (0-10)</span><input type="text" id="e_enjoy" autocomplete="off"></label>
+  </div>
+  <div class="row">
+    <label class="fi"><span>Suerte</span><input type="text" id="e_luck" list="dl_luck" autocomplete="off"></label>
+    <label class="fi"><span>Recomendación</span><input type="text" id="e_rec" list="dl_rec" autocomplete="off"></label>
+    <label class="fi"><span>Tipo</span><input type="text" id="e_type" list="dl_type" autocomplete="off"></label>
+    <label class="fi"><span>Balance</span><input type="text" id="e_bal" list="dl_bal" autocomplete="off"></label>
+  </div>
+  <div class="row r1">
+    <label class="fi"><span>Vídeo (enlace de YouTube)</span><input type="text" id="e_video" autocomplete="off"></label>
+    <label class="fi"><span>Nota personal</span><textarea id="e_notes"></textarea></label>
+  </div>
+  <div class="fi"><span>Banner</span>
+    <div id="e_curImg" class="hint" style="margin:0 0 4px"></div>
+    <label class="cb"><input type="radio" name="eimg" value="keep" checked> Mantener el actual</label>
+    <label class="cb"><input type="radio" name="eimg" value="upload"> Subir una imagen nueva</label>
+    <div id="e_upBox" class="hidden" style="padding-left:30px"><input type="file" id="e_imgfile" accept="image/*"></div>
+    <label class="cb"><input type="radio" name="eimg" value="reuse"> Usar la imagen de otro nivel</label>
+    <div id="e_reuseBox" class="hidden" style="padding-left:30px"><select id="e_imgreuse"></select></div>
+    <label class="cb"><input type="radio" name="eimg" value="remove"> Quitar el banner</label>
+    <label class="cb hidden" id="e_delOldRow"><input type="checkbox" id="e_delold"> Borrar también el archivo del banner anterior (nadie más lo usa)</label>
+  </div>
+</section>`;
+const E_FIELDS = [['name', 'e_name'], ['length', 'e_length'], ['date', 'e_date'], ['attempts', 'e_attempts'], ['worstDeath', 'e_worst'], ['enjoyment', 'e_enjoy'], ['luck', 'e_luck'], ['recommend', 'e_rec'], ['type', 'e_type'], ['balance', 'e_bal'], ['video', 'e_video'], ['notes', 'e_notes']];
+function readEdit() {
+  const v = id => $('#' + id).value.trim();
+  return {name: v('e_name'), tierBase: v('e_tier'), tierMod: v('e_mod'), length: v('e_length'), date: v('e_date'), attempts: v('e_attempts'), worst: v('e_worst'), enjoy: v('e_enjoy').replace(',', '.'), luck: v('e_luck'), rec: v('e_rec'), type: v('e_type'), bal: v('e_bal'), video: v('e_video'), notes: v('e_notes'),
+    imgMode: $('input[name=eimg]:checked').value, imgFile: $('#e_imgfile').files[0] || null, imgReuse: v('e_imgreuse'), delOld: $('#e_delold').checked, refs: $('#e_refs').checked};
+}
+function editedLevel(S, orig, F) {
+  const upd = {...orig};
+  const str = (k, s) => { if (orig[k] !== undefined && String(orig[k]) === s) return; if (s === '') delete upd[k]; else upd[k] = s; };
+  const num = (k, s) => { if (orig[k] !== undefined && String(orig[k]) === s) return; if (s === '') delete upd[k]; else upd[k] = Number(s); };
+  upd.name = F.name; const tier = F.tierBase + F.tierMod; if (tier !== orig.tier) upd.tier = tier;
+  str('length', F.length); str('date', F.date); str('worstDeath', F.worst); str('luck', F.luck); str('recommend', F.rec); str('type', F.type); str('balance', F.bal); str('video', F.video); str('notes', F.notes);
+  num('attempts', F.attempts); num('enjoyment', F.enjoy);
+  let imgPath = null;
+  if (F.imgMode === 'upload' && F.imgFile) { imgPath = nextImgPath(S, F.imgFile); upd.img = imgPath; }
+  else if (F.imgMode === 'reuse' && F.imgReuse) { const o = S.data.LEVELS.find(l => sameLevelName(l.name, F.imgReuse)); if (o && o.img) upd.img = o.img; }
+  else if (F.imgMode === 'remove') delete upd.img;
+  return {obj: orderedLevel(orig, upd), imgPath};
+}
+function validateEdit(S, F, orig) {
+  const E = [], W = [], L = S.data.LEVELS;
+  if (!F.name) E.push('El nombre no puede quedar vacío.');
+  else if (!norm(F.name)) E.push('El nombre debe tener alguna letra o número.');
+  else if (L.some(l => l !== orig && sameLevelName(l.name, F.name))) E.push(`Ya existe otro nivel llamado «${F.name}».`);
+  if (!F.tierBase) E.push('Elige el tier.');
+  if (F.attempts !== '' && !(Number.isFinite(Number(F.attempts)) && Number(F.attempts) >= 0) && String(orig.attempts) !== F.attempts) E.push('Los intentos deben ser un número positivo.');
+  if (F.enjoy !== '' && String(orig.enjoyment) !== F.enjoy && !(Number.isFinite(Number(F.enjoy)) && Number(F.enjoy) >= 0 && Number(F.enjoy) <= 10)) E.push('El disfrute debe estar entre 0 y 10.');
+  if (F.length && F.length !== orig.length && !/^\d{1,2}:[0-5]\d$/.test(F.length)) W.push('La duración suele escribirse como m:ss (por ejemplo 1:23).');
+  if (F.video && F.video !== orig.video && !ytId(F.video)) W.push('El enlace de vídeo no parece de YouTube: no saldrá miniatura.');
+  if (F.imgMode === 'upload' && !F.imgFile) E.push('Elige una imagen o cambia la opción del banner.');
+  if (F.imgMode === 'reuse' && !F.imgReuse) E.push('Elige de qué nivel usar la imagen.');
+  return {errors: E, warnings: W};
+}
+function editLevelObj() { return ED.name ? S.data.LEVELS.find(l => sameLevelName(l.name, ED.name)) : null; }
+function loadEditForm(name) {
+  const lv = S.data.LEVELS.find(l => sameLevelName(l.name, name)); if (!lv) return;
+  ED.name = lv.name; const m = /^(.*?)([+-]?)$/.exec(lv.tier); let base = m[1], mod = m[2];
+  const ts = $('#e_tier'); if (![...ts.options].some(o => o.value === base)) ts.append(h('option', {value: base, text: base}));
+  ts.value = base; $('#e_mod').value = mod;
+  for (const [k, id] of E_FIELDS) $('#' + id).value = lv[k] === undefined ? '' : String(lv[k]);
+  $('input[name=eimg][value=keep]').checked = true; $('#e_imgfile').value = ''; $('#e_imgreuse').value = ''; $('#e_delold').checked = false; $('#e_refs').checked = true;
+  $('#e_form').classList.remove('hidden'); updateEdit();
+}
+function updateEdit() {
+  if (!S) return;
+  const lv = editLevelObj();
+  if (!lv) { $('#e_sum').innerHTML = '<p class="hint">Elige un nivel de la lista para editarlo.</p>'; $('#btnEdit').disabled = true; $('#e_form').classList.add('hidden'); return; }
+  const F = readEdit(), {errors, warnings} = validateEdit(S, F, lv), {obj, imgPath} = editedLevel(S, lv, F), D = S.data;
+  const m = F.imgMode; $('#e_upBox').classList.toggle('hidden', m !== 'upload'); $('#e_reuseBox').classList.toggle('hidden', m !== 'reuse');
+  $('#e_curImg').textContent = lv.img ? `Banner actual: ${lv.img}` : 'Este nivel no tiene banner.';
+  const renamed = F.name !== lv.name; $('#e_refsRow').classList.toggle('hidden', !renamed);
+  const shared = D.LEVELS.filter(l => l !== lv && l.img && l.img === lv.img).length, canDel = m !== 'keep' && !!lv.img && shared === 0;
+  $('#e_delOldRow').classList.toggle('hidden', !canDel);
+  const diffs = []; for (const k of new Set([...Object.keys(lv), ...Object.keys(obj)])) if (canon(lv[k]) !== canon(obj[k])) diffs.push([k, lv[k], obj[k]]);
+  const li = [];
+  if (errors.length) li.push(`<ul class="msg">${errors.map(e => `<li class="err">${esc(e)}</li>`).join('')}</ul>`);
+  if (warnings.length) li.push(`<ul class="msg">${warnings.map(e => `<li class="warn">${esc(e)}</li>`).join('')}</ul>`);
+  if (diffs.length) {
+    const sh = v => v === undefined ? '(vacío)' : esc(String(v)).slice(0, 60);
+    li.push(`<div class="diff">${diffs.map(([k, a, b]) => `<span class="k">${esc(k)}</span><span><s>${sh(a)}</s> <ins>${sh(b)}</ins></span>`).join('')}</div>`);
+    const items = [`<span class="file">data/levels.js</span> se modifica «${esc(lv.name)}»`];
+    if (renamed && F.refs) items.push('Se actualiza el nombre en jugadores, rating, paneles y changelog');
+    if (imgPath) items.push(`<span class="file">${esc(imgPath)}</span> imagen nueva`);
+    if (canDel && F.delOld) items.push(`<span class="file">${esc(lv.img)}</span> se borra`);
+    li.push(`<ul class="kv" style="margin-top:12px">${items.map(x => `<li>${x}</li>`).join('')}</ul>`);
+  } else li.push('<p class="hint">Todavía no has cambiado nada.</p>');
+  $('#e_sum').innerHTML = li.join('');
+  $('#btnEdit').disabled = errors.length > 0 || !diffs.length;
+}
+async function applyEdit() {
+  const btn = $('#btnEdit'); btn.disabled = true;
+  try {
+    const fresh = await loadAll(), idx = fresh.data.LEVELS.findIndex(l => sameLevelName(l.name, ED.name)); if (idx < 0) throw new Error('El nivel ya no existe.');
+    const orig = fresh.data.LEVELS[idx], F = readEdit(), v = validateEdit(fresh, F, orig); if (v.errors.length) throw new Error(v.errors.join('\n'));
+    if (v.warnings.length && !(await ask({title: 'Avisos', lines: [{list: v.warnings}, '¿Guardar igualmente?'], ok: 'Guardar igualmente'}))) { btn.disabled = false; return; }
+    const {obj, imgPath} = editedLevel(fresh, orig, F), old = fresh.files, N = fresh.data.LEVELS.length;
+    let nf = {...old}; nf['data/levels.js'] = replaceObjectAt(old['data/levels.js'], 'LEVELS', LEVEL_RE, idx, levelObjText(obj), N);
+    const renamed = obj.name !== orig.name; if (renamed && F.refs) nf = renameInData(nf, orig.name, obj.name);
+    const shared = fresh.data.LEVELS.filter((l, k) => k !== idx && l.img && l.img === orig.img).length;
+    const removeImage = (F.delOld && F.imgMode !== 'keep' && orig.img && shared === 0 && obj.img !== orig.img) ? orig.img : null;
+    const map = s => (renamed && F.refs && sameLevelName(s, orig.name)) ? obj.name : s, D0 = fresh.data;
+    const label = `Editar «${orig.name}»`;
+    await commit(fresh, nf, {label, addImage: imgPath ? {path: imgPath, file: F.imgFile} : null, removeImage, verify: nd => {
+      const bad = [];
+      if (nd.LEVELS.length !== N) bad.push('número de niveles');
+      nd.LEVELS.forEach((l, k) => { if (canon(l) !== canon(k === idx ? obj : D0.LEVELS[k])) bad.push('nivel #' + (k + 1)); });
+      D0.PLAYERS.forEach((p, k) => { if (Array.isArray(p.levels) && j(nd.PLAYERS[k].levels) !== j(p.levels.map(map))) bad.push('jugador ' + p.name); });
+      if (j(nd.RATINGS.map(r => r.level)) !== j(D0.RATINGS.map(r => map(r.level)))) bad.push('rating');
+      const hl = (D0.PROFILE && D0.PROFILE.highlights) || {}; if (j(nd.PROFILE.highlights || {}) !== j(Object.fromEntries(Object.entries(hl).map(([t, a]) => [t, a.map(map)])))) bad.push('paneles de Stats');
+      if (nd.CHANGELOG.length !== D0.CHANGELOG.length) bad.push('changelog');
+      return bad.slice(0, 4);
+    }});
+    ED.name = obj.name; ePicker.set(obj.name); loadEditForm(obj.name);
+  } catch (e) { fail(e); updateEdit(); }
+}
+VIEWS.edit = {
+  init() {
+    $('#e_formWrap').innerHTML = EDIT_FORM;
+    ePicker = makePicker($('#e_pick'), name => loadEditForm(name));
+    $$('#e_formWrap input, #e_formWrap select, #e_formWrap textarea').forEach(e => { e.addEventListener('input', updateEdit); e.addEventListener('change', updateEdit); });
+    $('#btnEdit').addEventListener('click', applyEdit);
+    this.refresh(); updateEdit();
+  },
+  refresh() {
+    if (!ePicker) return;
+    const ts = $('#e_tier'), cur = ts.value; ts.innerHTML = '<option value="">— elige —</option>' + S.tiers.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join(''); ts.value = cur;
+    $('#e_imgreuse').innerHTML = '<option value="">— elige un nivel —</option>' + S.data.LEVELS.map(l => `<option value="${esc(l.name)}">${esc(l.name)}${l.img ? '  (' + esc(l.img.split('/').pop()) + ')' : ''}</option>`).join('');
+    if (ED.name && !editLevelObj()) { ED.name = null; ePicker.clear(); }
+    ePicker.render(); updateEdit();
+  },
+};
+/* =====================================================================
+   PESTAÑA: RATING (notas de gameplay, deco y song)
+   ===================================================================== */
+let RT = {rows: [], dirty: false, baseLen: 0};
+const rtNum = v => (v === '' || v === null || v === undefined) ? null : Number(v);
+const rtVals = r => [rtNum(r.g), rtNum(r.d), rtNum(r.s)];
+const rtChanged = r => r.idx >= 0 ? (r.removed || rtVals(r).some((v, k) => v !== [r.o.g, r.o.d, r.o.s][k])) : rtVals(r).some(v => v !== null);
+function rtFinal(r) { const v = rtVals(r), w = S.data.RATING_WEIGHTS; return v.every(x => x !== null && Number.isFinite(x)) ? (v[0] * w.gameplay + v[1] * w.deco + v[2] * w.song).toFixed(2) : ''; }
+function buildRatingRows() {
+  const D = S.data;
+  const rows = D.RATINGS.map((r, idx) => ({idx, level: r.level, g: r.gameplay, d: r.deco, s: r.song, o: {g: r.gameplay, d: r.deco, s: r.song}, removed: false, match: D.LEVELS.some(l => sameLevelName(l.name, r.level))}));
+  const rated = new Set(D.RATINGS.map(r => norm(r.level)));
+  D.LEVELS.forEach(l => { if (!rated.has(norm(l.name))) rows.push({idx: -1, level: l.name, g: '', d: '', s: '', o: null, removed: false, match: true}); });
+  RT.rows = rows; RT.dirty = false; RT.baseLen = D.RATINGS.length;
+}
+function rtState() {
+  const n = RT.rows.filter(rtChanged).length; RT.dirty = n > 0;
+  $('#rt_state').textContent = n ? `${n} cambio${n > 1 ? 's' : ''} sin guardar` : 'Sin cambios'; $('#rt_state').classList.toggle('dirty', n > 0);
+  $('#rt_save').disabled = !n; $('#rt_discard').disabled = !n;
+}
+function renderRatings() {
+  if (!S) return;
+  const f = norm($('#rt_search').value), only = $('#rt_onlyUnrated').checked, w = S.data.RATING_WEIGHTS;
+  $('#rt_hint').textContent = `Nota final = Gameplay ${Math.round(w.gameplay * 100)}% + Deco ${Math.round(w.deco * 100)}% + Song ${Math.round(w.song * 100)}%. Orden de la página Rating = orden de esta tabla (los nuevos se añaden arriba).`;
+  const t = $('#rt_table'); t.innerHTML = '<thead><tr><th>Nivel</th><th>Gameplay</th><th>Deco</th><th>Song</th><th>Nota</th><th></th></tr></thead>';
+  const tb = h('tbody');
+  RT.rows.forEach((r, i) => {
+    if (f && !norm(r.level).includes(f)) return; if (only && r.idx >= 0) return;
+    const tr = h('tr', {'data-i': i, class: [r.removed ? 'off' : '', rtChanged(r) && !r.removed ? 'chg' : '', !r.match ? 'dang' : ''].join(' ').trim()});
+    const final = h('td', {text: rtFinal(r)});
+    const inp = k => { const e = h('input', {type: 'number', class: 'n', min: 0, max: 10, step: 0.5, value: r[k], 'data-k': k, 'aria-label': k}); e.addEventListener('input', () => { r[k] = e.value; final.textContent = rtFinal(r); tr.classList.toggle('chg', rtChanged(r) && !r.removed); rtState(); }); return h('td', {}, e); };
+    const act = h('td', {});
+    if (r.idx >= 0) act.append(h('button', {class: 'button white sm', onclick: () => { r.removed = !r.removed; renderRatings(); }}, r.removed ? 'Restaurar' : 'Quitar valoración'));
+    else act.append(h('span', {class: 'muted', text: 'Sin valorar'}));
+    tr.append(h('td', {}, h('b', {text: r.level}), r.match ? '' : h('small', {class: 'muted', text: '  (ningún nivel se llama así)'})), inp('g'), inp('d'), inp('s'), final, act); tb.append(tr);
+  });
+  t.append(tb); rtState();
+}
+async function saveRatings() {
+  const btn = $('#rt_save'); btn.disabled = true;
+  try {
+    const rows = RT.rows.filter(rtChanged), E = [];
+    for (const r of rows) {
+      if (r.removed) continue; const v = rtVals(r);
+      if (v.some(x => x === null)) { E.push(`«${r.level}»: completa las tres notas (o deja las tres vacías).`); continue; }
+      if (v.some(x => !Number.isFinite(x) || x < 0 || x > 10)) E.push(`«${r.level}»: las notas deben estar entre 0 y 10.`);
+    }
+    if (E.length) throw new Error(E.slice(0, 5).join('\n'));
+    const fresh = await loadAll(); if (fresh.data.RATINGS.length !== RT.baseLen) throw new Error('rating.js ha cambiado desde que abriste esta pestaña. Pulsa «Descartar cambios» para recargarlo.');
+    let text = fresh.files['data/rating.js'], cnt = RT.baseLen; const exp = fresh.data.RATINGS.map(r => ({...r}));
+    for (const r of RT.rows) if (r.idx >= 0 && !r.removed && rtChanged(r)) {
+      const [g, d, s] = rtVals(r); text = replaceObjectAt(text, 'RATINGS', RATING_RE, r.idx, `{level: ${q(fresh.data.RATINGS[r.idx].level)}, gameplay: ${g}, deco: ${d}, song: ${s}}`, RT.baseLen);
+      exp[r.idx] = {level: fresh.data.RATINGS[r.idx].level, gameplay: g, deco: d, song: s};
+    }
+    const rem = RT.rows.filter(r => r.idx >= 0 && r.removed).map(r => r.idx).sort((a, b) => b - a);
+    for (const idx of rem) { text = removeObjectAt(text, 'RATINGS', RATING_RE, idx, cnt); cnt--; exp[idx] = null; }
+    const added = RT.rows.filter(r => r.idx < 0 && rtChanged(r)).map(r => { const [g, d, s] = rtVals(r); return {level: r.level, gameplay: g, deco: d, song: s}; });
+    if (added.length) text = insertAtTop(text, 'RATINGS', added.map(a => ratingLine(a.level, a)).join('\n'));
+    const expected = [...added, ...exp.filter(Boolean)], nf = {...fresh.files, 'data/rating.js': text};
+    const parts = []; const ch = RT.rows.filter(r => r.idx >= 0 && !r.removed && rtChanged(r)).length; if (ch) parts.push(`${ch} editada${ch > 1 ? 's' : ''}`); if (added.length) parts.push(`${added.length} nueva${added.length > 1 ? 's' : ''}`); if (rem.length) parts.push(`${rem.length} quitada${rem.length > 1 ? 's' : ''}`);
+    const st = await commit(fresh, nf, {label: `Rating: ${parts.join(', ')}`, verify: nd => canon(nd.RATINGS) === canon(expected) ? [] : ['lista de valoraciones']});
+    if (st) { buildRatingRows(); renderRatings(); }
+  } catch (e) { fail(e); }
+  rtState();
+}
+VIEWS.rating = {
+  init() {
+    $('#rt_ico').append(ico('search'));
+    $('#rt_search').addEventListener('input', renderRatings); $('#rt_onlyUnrated').addEventListener('change', renderRatings);
+    $('#rt_save').addEventListener('click', saveRatings);
+    $('#rt_discard').addEventListener('click', async () => { if (!RT.dirty || await ask({title: 'Descartar cambios', lines: ['Se perderán los cambios sin guardar.'], ok: 'Descartar', danger: true})) { buildRatingRows(); renderRatings(); } });
+    buildRatingRows(); renderRatings();
+  },
+  refresh() { if (!RT.dirty) { buildRatingRows(); renderRatings(); } },
+};
+/* =====================================================================
+   PESTAÑA: JUGADORES (Stats Viewer)
+   ===================================================================== */
+let PL = {sel: null, checked: new Set(), dangling: [], orig: null};
+function playerScore(p) {
+  const D = S.data, N = D.LEVELS.length; if (!Array.isArray(p.levels)) return {score: D.LEVELS.reduce((s, l, i) => s + pointsOf(i + 1, N, D.POINTS_CURVE), 0), count: N};
+  const seen = new Set(); let score = 0;
+  for (const n of p.levels) { const i = D.LEVELS.findIndex(l => sameLevelName(l.name, n)); if (i >= 0 && !seen.has(i)) { seen.add(i); score += pointsOf(i + 1, N, D.POINTS_CURVE); } }
+  return {score, count: seen.size};
+}
+function renderPlayerList() {
+  const ul = $('#pl_list'); ul.innerHTML = '';
+  S.data.PLAYERS.map((p, i) => ({p, i, ...playerScore(p)})).sort((a, b) => b.score - a.score).forEach(x => {
+    const li = h('li', {class: PL.sel === x.i ? 'on' : '', 'data-pi': x.i}, h('span', {text: (x.p.tag ? `[${x.p.tag}] ` : '') + x.p.name}), h('span', {class: 'muted', style: 'margin-left:auto', text: `${x.score.toFixed(2)} · ${x.count}`}));
+    li.addEventListener('click', () => selectPlayer(x.i)); ul.append(li);
+  });
+  if (PL.sel === -1) ul.prepend(h('li', {class: 'on'}, h('span', {text: '(jugador nuevo)'})));
+}
+function selectPlayer(i) {
+  const D = S.data; PL.sel = i; PL.orig = i >= 0 ? D.PLAYERS[i] : null; const p = PL.orig || {name: '', tag: '', country: ''};
+  $('#pl_name').value = p.name || ''; $('#pl_tag').value = p.tag || ''; $('#pl_country').value = p.country || '';
+  const hasList = Array.isArray(p.levels) || i < 0; $('input[name=plmode][value=' + (hasList ? 'list' : 'all') + ']').checked = true;
+  PL.checked = new Set(); PL.dangling = [];
+  if (Array.isArray(p.levels)) for (const n of p.levels) { if (D.LEVELS.some(l => sameLevelName(l.name, n))) PL.checked.add(norm(n)); else PL.dangling.push(n); }
+  $('#pl_search').value = ''; $('#pl_empty').classList.add('hidden'); $('#pl_form').classList.remove('hidden');
+  $('#pl_title').textContent = i >= 0 ? 'Editar jugador' : 'Nuevo jugador'; $('#pl_delete').classList.toggle('hidden', i < 0);
+  renderPlayerList(); renderPlayerLevels(); updatePlayer();
+}
+function renderPlayerLevels() {
+  const box = $('#pl_levels'); box.innerHTML = '';
+  S.data.LEVELS.forEach((l, i) => {
+    const cb = h('input', {type: 'checkbox', 'data-n': norm(l.name)}); cb.checked = PL.checked.has(norm(l.name));
+    cb.addEventListener('change', () => { cb.checked ? PL.checked.add(norm(l.name)) : PL.checked.delete(norm(l.name)); updatePlayer(); });
+    box.append(h('label', {class: 'cb', 'data-n': norm(l.name), 'data-rank': i + 1}, cb, h('span', {}, h('b', {text: '#' + (i + 1)}), l.name)));
+  });
+  $('#pl_dangling').innerHTML = PL.dangling.length ? `<label class="cb" style="margin-top:8px"><input type="checkbox" id="pl_dropDang" checked> <span>Quitar ${PL.dangling.length} nombre${PL.dangling.length > 1 ? 's' : ''} que no coincide${PL.dangling.length > 1 ? 'n' : ''} con ningún nivel: <b>${esc(PL.dangling.join(', '))}</b></span></label>` : '';
+  const dd = $('#pl_dropDang'); if (dd) dd.addEventListener('change', updatePlayer);
+  filterPlayerLevels();
+}
+function filterPlayerLevels() { const f = norm($('#pl_search').value); $$('#pl_levels label').forEach(l => l.classList.toggle('hidden', !!f && !l.dataset.n.includes(f) && !String(l.dataset.rank).startsWith(f))); }
+function readPlayer() {
+  const v = id => $('#' + id).value.trim(), all = $('input[name=plmode]:checked').value === 'all', dd = $('#pl_dropDang');
+  return {name: v('pl_name'), tag: v('pl_tag').replace(/[\[\]]/g, ''), country: v('pl_country').toLowerCase(), all, dropDang: !dd || dd.checked};
+}
+function newPlayerObj(F) {
+  const D = S.data, o = PL.orig, p = {name: F.name, tag: F.tag, country: F.country};
+  if (F.all) return p;
+  const prev = (o && Array.isArray(o.levels)) ? o.levels : [], prevNorm = new Set(prev.map(norm));
+  const added = D.LEVELS.filter(l => PL.checked.has(norm(l.name)) && !prevNorm.has(norm(l.name))).map(l => l.name);          // nuevos: arriba, por puesto
+  const kept = prev.filter(n => { const m = D.LEVELS.find(l => sameLevelName(l.name, n)); return m ? PL.checked.has(norm(m.name)) : !F.dropDang; });
+  p.levels = [...added, ...kept]; return p;
+}
+function validatePlayer(S, F) {
+  const E = [];
+  if (!F.name) E.push('Falta el nombre del jugador.');
+  else if (S.data.PLAYERS.some((p, i) => i !== PL.sel && norm(p.name) === norm(F.name))) E.push(`Ya existe un jugador llamado «${F.name}».`);
+  if (F.country && !/^[a-z]{2}$/.test(F.country)) E.push('El país debe ser un código de 2 letras (por ejemplo es) o quedar vacío.');
+  return E;
+}
+function updatePlayer() {
+  if (!S || PL.sel === null) return;
+  const F = readPlayer(), E = validatePlayer(S, F), p = newPlayerObj(F), sc = playerScore(p);
+  $('#pl_levelsBox').classList.toggle('hidden', F.all);
+  $('#pl_score').innerHTML = F.all ? `Tiene <b>todos</b> los niveles automáticamente: <b>${sc.score.toFixed(2)}</b> puntos.` : `<b>${sc.count}</b> niveles marcados: <b>${sc.score.toFixed(2)}</b> puntos.`;
+  $('#pl_msgs').innerHTML = E.map(e => `<li class="err">${esc(e)}</li>`).join('');
+  $('#pl_save').disabled = E.length > 0;
+}
+async function savePlayer() {
+  const btn = $('#pl_save'); btn.disabled = true;
+  try {
+    const F = readPlayer(), fresh = await loadAll(), E = validatePlayer(fresh, F); if (E.length) throw new Error(E.join('\n'));
+    const p = newPlayerObj(F), old = fresh.files['data/profile.js'], n = fresh.data.PLAYERS.length, isNew = PL.sel < 0;
+    const text = isNew ? appendObject(old, 'PLAYERS', playerText(p)) : replaceObjectAt(old, 'PLAYERS', PLAYER_RE, PL.sel, toEol(playerText(p), eolOf(old)), n);
+    const expected = fresh.data.PLAYERS.map(x => x); if (isNew) expected.push(p); else expected[PL.sel] = p;
+    const nf = {...fresh.files, 'data/profile.js': text}, label = isNew ? `Nuevo jugador «${p.name}»` : `Editar jugador «${p.name}»`;
+    await commit(fresh, nf, {label, verify: nd => canon(nd.PLAYERS.map(x => ({name: x.name, tag: x.tag, country: x.country, levels: x.levels}))) === canon(expected.map(x => ({name: x.name, tag: x.tag, country: x.country, levels: x.levels}))) ? [] : ['lista de jugadores']});
+    const idx = isNew ? S.data.PLAYERS.length - 1 : PL.sel; selectPlayer(idx);
+  } catch (e) { fail(e); }
+  updatePlayer();
+}
+async function deletePlayer() {
+  if (PL.sel === null || PL.sel < 0) return;
+  const p = S.data.PLAYERS[PL.sel];
+  if (!(await ask({title: 'Eliminar jugador', lines: [`Vas a eliminar a «${p.name}» del Stats Viewer.`, 'Se guarda una copia de seguridad y puedes deshacerlo.'], ok: 'Eliminar', danger: true}))) return;
+  try {
+    const fresh = await loadAll(), n = fresh.data.PLAYERS.length, idx = PL.sel;
+    const text = removeObjectAt(fresh.files['data/profile.js'], 'PLAYERS', PLAYER_RE, idx, n);
+    await commit(fresh, {...fresh.files, 'data/profile.js': text}, {label: `Eliminar jugador «${p.name}»`, verify: nd => canon(nd.PLAYERS) === canon(fresh.data.PLAYERS.filter((_, k) => k !== idx)) ? [] : ['lista de jugadores']});
+    PL.sel = null; $('#pl_form').classList.add('hidden'); $('#pl_empty').classList.remove('hidden'); $('#pl_title').textContent = 'Datos del jugador'; renderPlayerList();
+  } catch (e) { fail(e); }
+}
+VIEWS.players = {
+  init() {
+    $('#pl_ico').append(ico('search'));
+    $$('#pl_form input[type=text], #pl_form input[type=radio]').forEach(e => { if (e.id !== 'pl_search') { e.addEventListener('input', updatePlayer); e.addEventListener('change', updatePlayer); } });
+    $('#pl_search').addEventListener('input', filterPlayerLevels);
+    $('#pl_checkVisible').addEventListener('click', () => { $$('#pl_levels label:not(.hidden) input').forEach(c => { c.checked = true; PL.checked.add(c.closest('label').dataset.n); }); updatePlayer(); });
+    $('#pl_uncheckVisible').addEventListener('click', () => { $$('#pl_levels label:not(.hidden) input').forEach(c => { c.checked = false; PL.checked.delete(c.closest('label').dataset.n); }); updatePlayer(); });
+    $('#pl_new').addEventListener('click', () => selectPlayer(-1));
+    $('#pl_save').addEventListener('click', savePlayer); $('#pl_delete').addEventListener('click', deletePlayer);
+    renderPlayerList();
+  },
+  refresh() {
+    if (PL.sel !== null && PL.sel >= S.data.PLAYERS.length) { PL.sel = null; $('#pl_form').classList.add('hidden'); $('#pl_empty').classList.remove('hidden'); }
+    renderPlayerList(); if (PL.sel !== null && PL.sel >= 0) { PL.orig = S.data.PLAYERS[PL.sel]; }
+  },
+};
+/* =====================================================================
+   PESTAÑA: ABB'S STATS (paneles «Top 5…»)
+   ===================================================================== */
+let statsReady = false;
+function initStats() {
+  if (!statsReady) {
+    statsReady = true;
+    $('#btnAddPanel').addEventListener('click', () => { H.panels.push({title: 'Nuevo panel', names: ['']}); dirty(); renderHL(); });
+    $('#btnHlDiscard').addEventListener('click', async () => { if (!H.dirty || await ask({title: 'Descartar cambios', lines: ['Se perderán los cambios sin guardar.'], ok: 'Descartar', danger: true})) loadHighlights(); });
+    $('#btnHlSave').addEventListener('click', saveHL);
+  }
+  loadHighlights();
+}
+function loadHighlights() {
+  const hl = (S.data.PROFILE && S.data.PROFILE.highlights) || {};
+  H = {panels: Object.entries(hl).map(([title, names]) => ({title, names: [...names]})), dirty: false};
+  renderHL();
+}
+function matchLevel(n) { return S.data.LEVELS.find(l => norm(l.name) === norm(n)); }
+function dirty() { H.dirty = true; $('#hlState').textContent = 'Cambios sin guardar'; $('#hlState').classList.add('dirty'); }
+function renderHL(focus) {
+  const g = $('#hlGrid'); g.innerHTML = '';
+  H.panels.forEach((p, pi) => {
+    const card = h('section', {class: 'panel'});
+    const title = h('input', {type: 'text', value: p.title, 'aria-label': 'Título del panel'}); title.addEventListener('input', () => { p.title = title.value; dirty(); });
+    const mv = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; dirty(); renderHL(); };
+    card.append(h('div', {class: 'hlhead'}, title, iconBtn('up', 'Subir panel', () => mv(H.panels, pi, -1), 'sm'), iconBtn('down', 'Bajar panel', () => mv(H.panels, pi, 1), 'sm'),
+      iconBtn('trash', 'Borrar panel', async () => { if (await ask({title: 'Borrar panel', lines: [`Se borrará el panel «${p.title}» (al guardar).`], ok: 'Borrar', danger: true})) { H.panels.splice(pi, 1); dirty(); renderHL(); } }, 'sm')));
+    p.names.forEach((n, i) => {
+      const inp = h('input', {type: 'text', list: 'dl_levels', value: n, autocomplete: 'off', placeholder: 'Nombre del nivel', 'data-p': pi, 'data-i': i});
+      const mark = () => inp.classList.toggle('bad', !!inp.value.trim() && !matchLevel(inp.value));
+      inp.addEventListener('input', () => { p.names[i] = inp.value; mark(); dirty(); }); mark();
+      card.append(h('div', {class: 'hlrow'}, h('span', {class: 'num', text: i + 1}), inp,
+        iconBtn('up', 'Subir', () => mv(p.names, i, -1), 'sm'), iconBtn('down', 'Bajar', () => mv(p.names, i, 1), 'sm'),
+        iconBtn('x', 'Quitar', () => { p.names.splice(i, 1); dirty(); renderHL(); }, 'sm')));
+    });
+    card.append(h('button', {class: 'button white sm', onclick: () => { p.names.push(''); dirty(); renderHL({p: pi, i: p.names.length - 1}); }}, ico('plus'), 'Añadir nivel'));
+    g.append(card);
+  });
+  if (!H.panels.length) g.append(h('p', {class: 'hint', text: 'No hay paneles. Pulsa «Nuevo panel».'}));
+  if (focus) { const e = $(`input[data-p="${focus.p}"][data-i="${focus.i}"]`); if (e) e.focus(); }
+  $('#hlState').textContent = H.dirty ? 'Cambios sin guardar' : 'Sin cambios'; $('#hlState').classList.toggle('dirty', !!H.dirty);
+}
+async function saveHL() {
+  const btn = $('#btnHlSave'); btn.disabled = true;
+  try {
+    const panels = H.panels.map(p => ({title: p.title.trim(), names: p.names.map(n => n.trim()).filter(Boolean).map(n => { const l = matchLevel(n); return l ? l.name : n; })}));
+    const errs = [], seen = new Set();
+    panels.forEach(p => {
+      if (!p.title) errs.push('Hay un panel sin título.');
+      if (seen.has(p.title)) errs.push(`El título «${p.title}» está repetido.`); seen.add(p.title);
+      const d = p.names.find((n, i) => p.names.findIndex(m => norm(m) === norm(n)) !== i); if (d) errs.push(`«${d}» aparece dos veces en «${p.title}».`);
+    });
+    if (errs.length) throw new Error(errs.join('\n'));
+    const unk = panels.flatMap(p => p.names.filter(n => !matchLevel(n)).map(n => `«${n}» (en ${p.title})`));
+    if (unk.length && !(await ask({title: 'Nombres sin coincidencia', lines: ['Estos nombres no coinciden con ningún nivel y saldrán sin enlace:', {list: unk}, '¿Guardar igualmente?'], ok: 'Guardar igualmente'}))) { btn.disabled = false; return; }
+    const fresh = await loadAll(), old = fresh.files['data/profile.js'], nt = replaceHighlights(old, panels);
+    const nf = {...fresh.files, 'data/profile.js': nt}, nd = evalData(nf), got = nd.PROFILE.highlights || {};
+    const ok = Object.keys(got).length === panels.length && panels.every(p => Array.isArray(got[p.title]) && got[p.title].length === p.names.length && got[p.title].every((n, i) => n === p.names[i]));
+    if (!ok) throw new Error('Comprobación fallida: el resultado no coincide con lo que querías guardar. No se ha modificado nada.');
+    if (nt === old) { H.dirty = false; renderHL(); toast('No había nada que cambiar.', ''); btn.disabled = false; return; }
+    const st = await backupAndWrite({'data/profile.js': nt}, fresh.files, {label: "Editar paneles de Abb's Stats"});
+    lastOp = {stamp: st, files: ['data/profile.js'], addedImage: null, removedImage: null, label: "Editar paneles de Abb's Stats"};
+    logLine(`Paneles de Abb's Stats guardados. Copia en editor/backups/${st}`); toast(`Paneles guardados.\nRecarga la web (F5) para verlos.\nCopia de seguridad: editor/backups/${st}`, 'ok', 8000);
+    S = await loadAll(); H = null; loadHighlights(); refreshLists(); updateAdd(); renderDelDetail(); updateDel(); syncUndo();
+  } catch (e) { logLine(e.message.split('\n')[0], 'err'); toast(e.message, 'err', 12000); }
+  btn.disabled = false;
+}
+
+/* =====================================================================
+   PESTAÑA: CHANGELOG (editar o borrar anuncios, crear entradas manuales)
+   ===================================================================== */
+let LG = {shown: 40, editing: null};
+const CL_FIELDS = {
+  added: [['level', 'Nivel', 'level'], ['to', 'Puesto final', 'num'], ['above', 'Nivel que queda justo debajo', 'level'], ['below', 'Nivel que queda justo encima', 'level'], ['pushes', 'Nivel empujado a la Extended', 'level']],
+  raised: [['level', 'Nivel', 'level'], ['from', 'Puesto anterior', 'num'], ['to', 'Puesto nuevo', 'num'], ['above', 'Nivel que queda justo debajo', 'level'], ['below', 'Nivel que queda justo encima', 'level'], ['pushes', 'Nivel empujado a la Extended', 'level']],
+  lowered: [['level', 'Nivel', 'level'], ['from', 'Puesto anterior', 'num'], ['to', 'Puesto nuevo', 'num'], ['above', 'Nivel que queda justo debajo', 'level'], ['below', 'Nivel que queda justo encima', 'level'], ['pushes', 'Nivel empujado a la Extended', 'level']],
+  removed: [['level', 'Nivel eliminado', 'level'], ['from', 'Puesto que tenía', 'num'], ['above', 'Nivel que estaba justo debajo', 'level'], ['below', 'Nivel que estaba justo encima', 'level'], ['brings', 'Nivel que sube a la Main', 'level']],
+  swap: [['a', 'Nivel que queda arriba', 'level'], ['posA', 'Puesto del de arriba', 'num'], ['b', 'Nivel que queda abajo', 'level'], ['posB', 'Puesto del de abajo', 'num'], ['pushes', 'Nivel empujado a la Extended', 'level']],
+};
+const CL_REQUIRED = {added: ['level', 'to'], raised: ['level', 'from', 'to'], lowered: ['level', 'from', 'to'], removed: ['level', 'from'], swap: ['a', 'posA', 'b', 'posB']};
+const entryPlain = e => { try { return clSentence(e); } catch (err) { return JSON.stringify(e); } };
+function renderLog() {
+  if (!S) return;
+  const f = norm($('#lg_search').value), list = $('#lg_list'); list.innerHTML = '';
+  const all = S.data.CHANGELOG.map((e, i) => ({e, i})).filter(x => !f || norm(entryPlain(x.e) + (x.e.date || '') + (x.e.type || '')).includes(f));
+  all.slice(0, LG.shown).forEach(({e, i}) => {
+    list.append(h('div', {class: 'entry', 'data-i': i},
+      h('div', {class: 'when', text: `${e.date || ''}${e.time ? ' ' + e.time : ''}`}),
+      h('div', {class: 'txt'}, h('span', {class: 'chip ' + (e.type === 'added' ? 'add' : e.type === 'removed' ? 'del' : 'mod'), text: String(e.type)}), entryPlain(e), e.explanation ? h('div', {class: 'hint', text: 'Explicación: ' + e.explanation}) : null),
+      h('div', {class: 'acts'}, h('button', {class: 'button white sm', onclick: () => startLogEdit(i)}, 'Editar'), h('button', {class: 'button white sm', onclick: () => deleteLogEntry(i)}, 'Borrar'))));
+  });
+  if (!all.length) list.append(h('p', {class: 'hint', text: 'Ningún anuncio coincide.'}));
+  $('#lg_more').classList.toggle('hidden', all.length <= LG.shown); $('#lg_more').textContent = `Mostrar más (${all.length - LG.shown} restantes)`;
+}
+function startLogEdit(idx) {
+  LG.editing = idx; const e = idx === 'new' ? {date: today(), type: 'added'} : S.data.CHANGELOG[idx], box = $('#lg_edit'); box.innerHTML = '';
+  const type = CL_FIELDS[e.type] ? e.type : 'added';
+  const inp = (id, label, kind, val) => h('label', {class: 'fi'}, h('span', {text: label}), h('input', {type: kind === 'num' ? 'number' : 'text', id, value: val === undefined ? '' : val, autocomplete: 'off', list: kind === 'level' ? 'dl_levels' : null, min: kind === 'num' ? 1 : null, step: kind === 'num' ? 1 : null}));
+  const typeSel = h('select', {id: 'lg_type'}, ...Object.keys(CL_FIELDS).map(t => h('option', {value: t, text: t})), ...(CL_FIELDS[e.type] ? [] : [h('option', {value: e.type, text: e.type})]));
+  typeSel.value = e.type;
+  const fields = h('div', {class: 'row r2', id: 'lg_fields'});
+  const fillFields = t => { fields.innerHTML = ''; for (const [k, label, kind] of (CL_FIELDS[t] || [])) fields.append(inp('lg_f_' + k, label, kind, e[k])); };
+  fillFields(type); typeSel.addEventListener('change', () => { for (const [k] of (CL_FIELDS[typeSel.value] || [])) if (e[k] === undefined) e[k] = undefined; e.type = typeSel.value; fillFields(typeSel.value); });
+  box.append(h('section', {class: 'panel', style: 'margin:12px 0'}, h('h2', {text: idx === 'new' ? 'Nueva entrada manual' : 'Editar anuncio'}),
+    h('div', {class: 'row'}, h('label', {class: 'fi'}, h('span', {text: 'Tipo'}), typeSel), inp('lg_date', 'Fecha (AAAA-MM-DD)', 'text', e.date), inp('lg_time', 'Hora (opcional, HH:MM)', 'text', e.time)),
+    fields,
+    h('label', {class: 'fi'}, h('span', {text: 'Explicación (opcional)'}), h('textarea', {id: 'lg_expl'}, e.explanation || '')),
+    h('div', {class: 'card', id: 'lg_preview'}),
+    h('div', {class: 'btnrow'}, h('button', {class: 'button white', onclick: () => { LG.editing = null; box.innerHTML = ''; }}, 'Cancelar'), h('button', {class: 'button blue hover', id: 'lg_save', onclick: saveLogEntry}, 'Guardar anuncio'))));
+  updateLogPreview(); box.scrollIntoView({block: 'nearest'});
+}
+function readLogForm(orig) {
+  const t = $('#lg_type').value, o = idx => $('#' + idx) ? $('#' + idx).value.trim() : '';
+  const obj = {...(orig || {})}; obj.type = t;
+  obj.date = o('lg_date'); const tm = o('lg_time'); if (tm) obj.time = tm; else delete obj.time;
+  for (const [k, , kind] of (CL_FIELDS[t] || [])) { const v = o('lg_f_' + k); if (v === '') delete obj[k]; else obj[k] = kind === 'num' ? Number(v) : v; }
+  for (const k of Object.keys(CL_FIELDS).flatMap(x => CL_FIELDS[x].map(y => y[0]))) if (!(CL_FIELDS[t] || []).some(y => y[0] === k)) delete obj[k];
+  const ex = o('lg_expl'); if (ex) obj.explanation = ex; else delete obj.explanation;
+  return obj;
+}
+function validateLog(obj) {
+  const E = []; if (!/^\d{4}-\d{2}-\d{2}$/.test(obj.date || '')) E.push('La fecha debe tener el formato AAAA-MM-DD.');
+  if (obj.time && !/^\d{2}:\d{2}$/.test(obj.time)) E.push('La hora debe tener el formato HH:MM.');
+  for (const k of (CL_REQUIRED[obj.type] || [])) { if (obj[k] === undefined || obj[k] === '') E.push(`Falta «${k}».`); else if (typeof obj[k] === 'number' && !(Number.isInteger(obj[k]) && obj[k] >= 1)) E.push(`«${k}» debe ser un número entero positivo.`); }
+  return E;
+}
+function updateLogPreview() {
+  if (LG.editing === null || !$('#lg_type')) return;
+  const orig = LG.editing === 'new' ? {} : S.data.CHANGELOG[LG.editing], obj = readLogForm(orig), E = validateLog(obj);
+  $('#lg_preview').textContent = entryPlain(obj); $('#lg_save').disabled = E.length > 0; $('#lg_save').title = E.join(' ');
+}
+async function saveLogEntry() {
+  try {
+    const fresh = await loadAll(), isNew = LG.editing === 'new', idx = LG.editing, orig = isNew ? {} : fresh.data.CHANGELOG[idx];
+    const obj = readLogForm(orig), E = validateLog(obj); if (E.length) throw new Error(E.join('\n'));
+    const old = fresh.files['data/changelog.js'], n = fresh.data.CHANGELOG.length, expected = fresh.data.CHANGELOG.map(x => x);
+    let text;
+    if (isNew) { text = insertAtTop(old, 'CHANGELOG', '  ' + entryText(obj) + ','); expected.unshift(obj); }
+    else { text = replaceObjectAt(old, 'CHANGELOG', CHANGE_RE, idx, toEol(entryText(obj, Object.keys(orig)), eolOf(old)), n); expected[idx] = obj; }
+    const st = await commit(fresh, {...fresh.files, 'data/changelog.js': text}, {label: isNew ? `Nuevo anuncio manual (${obj.type})` : `Editar anuncio del ${orig.date}`, verify: nd => canon(nd.CHANGELOG) === canon(expected) ? [] : ['anuncios']});
+    if (st !== undefined) { LG.editing = null; $('#lg_edit').innerHTML = ''; }
+  } catch (e) { fail(e); }
+}
+async function deleteLogEntry(idx) {
+  const e = S.data.CHANGELOG[idx];
+  if (!(await ask({title: 'Borrar anuncio', lines: [entryPlain(e), 'Se guarda una copia de seguridad y puedes deshacerlo.'], ok: 'Borrar', danger: true}))) return;
+  try {
+    const fresh = await loadAll(), n = fresh.data.CHANGELOG.length, text = removeObjectAt(fresh.files['data/changelog.js'], 'CHANGELOG', CHANGE_RE, idx, n);
+    await commit(fresh, {...fresh.files, 'data/changelog.js': text}, {label: `Borrar anuncio del ${e.date}`, verify: nd => canon(nd.CHANGELOG) === canon(fresh.data.CHANGELOG.filter((_, k) => k !== idx)) ? [] : ['anuncios']});
+  } catch (err) { fail(err); }
+}
+VIEWS.log = {
+  init() {
+    $('#lg_ico').append(ico('search'));
+    $('#lg_search').addEventListener('input', () => { LG.shown = 40; renderLog(); });
+    $('#lg_more').addEventListener('click', () => { LG.shown += 40; renderLog(); });
+    $('#lg_new').addEventListener('click', () => startLogEdit('new'));
+    $('#lg_edit').addEventListener('input', updateLogPreview); $('#lg_edit').addEventListener('change', updateLogPreview);
+    renderLog();
+  },
+  refresh() { renderLog(); if (LG.editing !== null && LG.editing !== 'new' && !S.data.CHANGELOG[LG.editing]) { LG.editing = null; $('#lg_edit').innerHTML = ''; } },
+};
+/* =====================================================================
+   PESTAÑA: AJUSTES (textos, curva de puntos, Main List, pesos del rating)
+   ===================================================================== */
+function readSettings() {
+  const v = id => $('#' + id).value.trim(), n = id => v(id) === '' ? null : Number(v(id).replace(',', '.'));
+  return {name: v('s_name'), welcome: $('#s_welcome').value.trim(), curve: n('s_curve'), main: n('s_main'), wg: n('s_wg'), wd: n('s_wd'), ws: n('s_ws')};
+}
+function currentSettings() { const D = S.data, w = D.RATING_WEIGHTS; return {name: (D.PROFILE && D.PROFILE.name) || '', welcome: (D.PROFILE && D.PROFILE.welcome) || '', curve: D.POINTS_CURVE, main: D.MAIN, wg: w.gameplay, wd: w.deco, ws: w.song}; }
+function validateSettings(F) {
+  const E = [], W = [], N = S.data.LEVELS.length;
+  if (F.curve === null || !Number.isFinite(F.curve) || F.curve < 0.5 || F.curve > 4) E.push('La curva debe estar entre 0.5 y 4.');
+  if (F.main === null || !Number.isInteger(F.main) || F.main < 1) E.push('La Main List debe tener al menos 1 nivel (número entero).'); else if (F.main > N) W.push(`La Main List (${F.main}) es mayor que el número de niveles (${N}): todos serán Main.`);
+  for (const [k, l] of [['wg', 'Gameplay'], ['wd', 'Deco'], ['ws', 'Song']]) if (F[k] === null || !Number.isFinite(F[k]) || F[k] < 0 || F[k] > 1) E.push(`El peso de ${l} debe estar entre 0 y 1.`);
+  if (!E.length && Math.abs(F.wg + F.wd + F.ws - 1) > 0.001) W.push(`Los pesos suman ${(F.wg + F.wd + F.ws).toFixed(2)} y no 1: la nota final no estará sobre 10.`);
+  if (!F.welcome) W.push('El mensaje de bienvenida está vacío.');
+  return {errors: E, warnings: W};
+}
+function updateSettings() {
+  if (!S) return;
+  const F = readSettings(), C = currentSettings(), {errors, warnings} = validateSettings(F), N = S.data.LEVELS.length;
+  const li = []; if (errors.length) li.push(`<ul class="msg">${errors.map(e => `<li class="err">${esc(e)}</li>`).join('')}</ul>`);
+  if (warnings.length) li.push(`<ul class="msg">${warnings.map(e => `<li class="warn">${esc(e)}</li>`).join('')}</ul>`);
+  if (!errors.length) { $('#s_curveHint').textContent = `Con ${N} niveles: el #1 vale ${pointsOf(1, N, F.curve).toFixed(2)} puntos y el último 1.00.`; $('#s_wHint').textContent = `Suman ${(F.wg + F.wd + F.ws).toFixed(2)}.`; }
+  const diffs = []; const lbl = {name: 'Nombre', welcome: 'Bienvenida', curve: 'Curva de puntos', main: 'Main List', wg: 'Peso gameplay', wd: 'Peso deco', ws: 'Peso song'};
+  for (const k of Object.keys(lbl)) if (String(F[k]) !== String(C[k])) diffs.push([lbl[k], C[k], F[k]]);
+  if (diffs.length) li.push(`<div class="diff">${diffs.map(([k, a, b]) => `<span class="k">${esc(k)}</span><span><s>${esc(String(a)).slice(0, 40)}</s> <ins>${esc(String(b)).slice(0, 40)}</ins></span>`).join('')}</div>`); else li.push('<p class="hint">Todavía no has cambiado nada.</p>');
+  $('#s_sum').innerHTML = li.join(''); $('#btnSettings').disabled = errors.length > 0 || !diffs.length;
+}
+function setProfileString(text, key, value) {
+  const pr = findDecl(text, 'PROFILE'), region = text.slice(pr.open, pr.close + 1);
+  const m = new RegExp('^([ \\t]*["\']?' + key + '["\']?\\s*:\\s*)("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')', 'm').exec(region);
+  if (!m) throw new Error(`No puedo editar «${key}» automáticamente (no es un texto simple entre comillas). Edítalo a mano en profile.js.`);
+  const a = pr.open + m.index + m[1].length; return text.slice(0, a) + q(value) + text.slice(a + m[2].length);
+}
+async function applySettings() {
+  const btn = $('#btnSettings'); btn.disabled = true;
+  try {
+    const F = readSettings(), {errors, warnings} = validateSettings(F); if (errors.length) throw new Error(errors.join('\n'));
+    if (warnings.length && !(await ask({title: 'Avisos', lines: [{list: warnings}, '¿Guardar igualmente?'], ok: 'Guardar igualmente'}))) { btn.disabled = false; return; }
+    const fresh = await loadAll(), C = currentSettings(), eol = eolOf(fresh.files['data/profile.js']); let prof = fresh.files['data/profile.js'], rat = fresh.files['data/rating.js'];
+    if (F.name !== C.name) prof = setProfileString(prof, 'name', F.name);
+    if (F.welcome !== C.welcome) prof = setProfileString(prof, 'welcome', F.welcome);
+    if (F.curve !== C.curve) { if (!/^([ \t]*const\s+POINTS_CURVE\s*=\s*)[0-9.]+/m.test(prof)) throw new Error('No encuentro «const POINTS_CURVE = número;» en profile.js.'); prof = prof.replace(/^([ \t]*const\s+POINTS_CURVE\s*=\s*)[0-9.]+/m, (m, a) => a + String(F.curve)); }
+    if (F.main !== C.main) {
+      if (/^[ \t]*const\s+MAIN_LIMIT\s*=\s*\d+/m.test(prof)) prof = prof.replace(/^([ \t]*const\s+MAIN_LIMIT\s*=\s*)\d+/m, (m, a) => a + String(F.main));
+      else { const m = /^[ \t]*const\s+POINTS_CURVE\s*=[^;\n]*;/m.exec(prof); if (!m) throw new Error('No encuentro dónde insertar MAIN_LIMIT en profile.js.'); const at = m.index + m[0].length; prof = prof.slice(0, at) + `${eol}${eol}// Cuántos niveles forman la Main List (el resto es la Extended List).${eol}const MAIN_LIMIT = ${F.main};` + prof.slice(at); }
+    }
+    if (F.wg !== C.wg || F.wd !== C.wd || F.ws !== C.ws) { if (!/^([ \t]*const\s+RATING_WEIGHTS\s*=\s*)\{[^}]*\}/m.test(rat)) throw new Error('No encuentro RATING_WEIGHTS en rating.js.'); rat = rat.replace(/^([ \t]*const\s+RATING_WEIGHTS\s*=\s*)\{[^}]*\}/m, (m, a) => `${a}{gameplay: ${F.wg.toFixed(2)}, deco: ${F.wd.toFixed(2)}, song: ${F.ws.toFixed(2)}}`); }
+    const nf = {...fresh.files, 'data/profile.js': prof, 'data/rating.js': rat};
+    await commit(fresh, nf, {label: 'Ajustes de la web', verify: (nd, d0) => {
+      const bad = [], w = nd.RATING_WEIGHTS;
+      if (nd.PROFILE.name !== F.name) bad.push('nombre'); if (nd.PROFILE.welcome !== F.welcome) bad.push('bienvenida'); if (nd.POINTS_CURVE !== F.curve) bad.push('curva'); if (nd.MAIN !== F.main) bad.push('main');
+      if (Math.abs(w.gameplay - F.wg) > 1e-9 || Math.abs(w.deco - F.wd) > 1e-9 || Math.abs(w.song - F.ws) > 1e-9) bad.push('pesos');
+      if (canon(nd.LEVELS) !== canon(d0.LEVELS) || canon(nd.PLAYERS) !== canon(d0.PLAYERS) || canon(nd.PROFILE.highlights) !== canon(d0.PROFILE.highlights) || canon(nd.RATINGS) !== canon(d0.RATINGS)) bad.push('otros datos alterados');
+      return bad;
+    }});
+  } catch (e) { fail(e); }
+  updateSettings();
+}
+function fillSettings() { const C = currentSettings(); $('#s_name').value = C.name; $('#s_welcome').value = C.welcome; $('#s_curve').value = C.curve; $('#s_main').value = C.main; $('#s_wg').value = C.wg; $('#s_wd').value = C.wd; $('#s_ws').value = C.ws; updateSettings(); }
+VIEWS.settings = {
+  init() { $$('#tab-settings input, #tab-settings textarea').forEach(e => { e.addEventListener('input', updateSettings); e.addEventListener('change', updateSettings); }); $('#btnSettings').addEventListener('click', applySettings); fillSettings(); },
+  refresh() { fillSettings(); },
+};
+/* =====================================================================
+   REVISOR DE DATOS  +  UNIFICAR VALORES
+   ===================================================================== */
+let CK = {ran: false};
+const VALUE_KEYS = {luck: 'Suerte', recommend: 'Recomendación', type: 'Tipo', balance: 'Balance'};
+function runChecks() {
+  const D = S.data, L = D.LEVELS, issues = [], tiers = new Set(S.tiers.map(t => t.name)), imgSet = new Set(S.imgs), t0 = today();
+  const add = (sev, area, msg, actions = [], detail = '') => issues.push({sev, area, msg, actions, detail});
+  const goEdit = name => ({label: 'Editar nivel', run: async () => { showTab('edit'); ePicker.set(name); loadEditForm(name); }});
+  const dups = {}; L.forEach(l => { (dups[norm(l.name)] = dups[norm(l.name)] || []).push(l.name); });
+  for (const arr of Object.values(dups)) if (arr.length > 1) add('err', 'Niveles', `Nombre repetido: ${arr.map(n => `«${n}»`).join(' y ')}. Los jugadores y el rating no pueden distinguirlos.`);
+  const noImg = [], noVideo = [];
+  L.forEach((l, i) => {
+    const w = `#${i + 1} ${l.name}`, act = [goEdit(l.name)];
+    if (!tiers.has(String(l.tier || '').replace(/[+-]$/, ''))) add('err', 'Niveles', `${w}: el tier «${l.tier}» no existe (saldría con colores por defecto).`, act);
+    if (!l.date) add('warn', 'Niveles', `${w}: no tiene fecha (no cuenta en estadísticas por año ni en «Most recent»).`, act);
+    else if (!/^\d{4}-\d{2}-\d{2}$/.test(l.date) || Number.isNaN(Date.parse(l.date))) add('err', 'Niveles', `${w}: la fecha «${l.date}» no es válida (formato AAAA-MM-DD).`, act);
+    else if (l.date > t0) add('warn', 'Niveles', `${w}: la fecha ${l.date} está en el futuro.`, act);
+    if (l.enjoyment !== undefined) {
+      if (typeof l.enjoyment === 'string') {
+        const num = /^-?\d+(\.\d+)?$/.test(l.enjoyment.trim()), acts = [...act];
+        if (num) acts.unshift({label: 'Convertir a número', run: () => fixEnjoyment(l.name)});
+        add('warn', 'Niveles', `${w}: «enjoyment» está escrito como texto («${l.enjoyment}»): en la web sale sin «/10».`, acts);
+      } else if (typeof l.enjoyment !== 'number' || l.enjoyment < 0 || l.enjoyment > 10) add('warn', 'Niveles', `${w}: «enjoyment» fuera de 0-10 (${l.enjoyment}).`, act);
+    }
+    if (l.attempts !== undefined && (typeof l.attempts !== 'number' || l.attempts < 0)) add('warn', 'Niveles', `${w}: los intentos («${l.attempts}») no son un número positivo.`, act);
+    if (l.length && !/^\d{1,2}:[0-5]\d$/.test(l.length)) add('warn', 'Niveles', `${w}: la duración «${l.length}» no tiene el formato m:ss.`, act);
+    if (!l.video) noVideo.push(l.name); else if (!ytId(l.video)) add('warn', 'Niveles', `${w}: el enlace de vídeo no se reconoce como de YouTube.`, act);
+    if (!l.img) noImg.push(l.name);
+    else if (/^img\/levels\//.test(l.img) && !imgSet.has(l.img.split('/').pop())) add('err', 'Banners', `${w}: el banner «${l.img}» no existe en la carpeta.`, act);
+  });
+  if (noImg.length) add('info', 'Banners', `${noImg.length} nivel${noImg.length > 1 ? 'es' : ''} sin banner (solo usan la miniatura de YouTube): ${noImg.slice(0, 8).join(', ')}${noImg.length > 8 ? '...' : ''}`);
+  if (noVideo.length) add('info', 'Niveles', `${noVideo.length} nivel${noVideo.length > 1 ? 'es' : ''} sin vídeo: ${noVideo.slice(0, 8).join(', ')}${noVideo.length > 8 ? '...' : ''}`);
+  const used = new Set(L.map(l => l.img && l.img.split('/').pop()).filter(Boolean)), orphan = S.imgs.filter(n => /\.(jpe?g|png|webp|gif)$/i.test(n) && !used.has(n));
+  if (orphan.length) add('info', 'Banners', `${orphan.length} imagen${orphan.length > 1 ? 'es' : ''} de img/levels que ningún nivel usa: ${orphan.slice(0, 8).join(', ')}${orphan.length > 8 ? '...' : ''}`);
+  const dangling = (area, who, name) => {
+    const sug = suggestLevel(name, L), acts = [];
+    if (sug) acts.push({label: `Cambiar por «${sug}»`, run: () => fixName(name, sug)});
+    acts.push({label: 'Quitar', run: () => fixPurge(name)});
+    add('warn', area, `${who}: «${name}» no coincide con ningún nivel.${sug ? ` ¿Quizá «${sug}»?` : ''}`, acts);
+  };
+  D.PLAYERS.forEach(p => {
+    if (!Array.isArray(p.levels)) return; const seen = new Set();
+    p.levels.forEach(n => { if (!L.some(l => sameLevelName(l.name, n))) dangling('Jugadores', `Jugador ${p.name}`, n); else if (seen.has(norm(n))) add('info', 'Jugadores', `Jugador ${p.name}: «${n}» está repetido en su lista.`); seen.add(norm(n)); });
+  });
+  D.RATINGS.forEach(r => {
+    if (!L.some(l => sameLevelName(l.name, r.level))) dangling('Rating', 'Rating', r.level);
+    for (const k of ['gameplay', 'deco', 'song']) if (typeof r[k] !== 'number' || r[k] < 0 || r[k] > 10) { add('err', 'Rating', `Rating de «${r.level}»: ${k} («${r[k]}») no es un número entre 0 y 10.`, [{label: 'Ir a Rating', run: async () => showTab('rating')}]); break; }
+  });
+  Object.entries((D.PROFILE && D.PROFILE.highlights) || {}).forEach(([t, names]) => names.forEach(n => { if (!L.some(l => sameLevelName(l.name, n))) dangling('Paneles de Stats', t, n); }));
+  const rated = new Set(D.RATINGS.map(r => norm(r.level))), unrated = L.filter(l => !rated.has(norm(l.name)));
+  if (unrated.length) add('info', 'Rating', `${unrated.length} nivel${unrated.length > 1 ? 'es' : ''} sin valoración: ${unrated.slice(0, 8).map(l => l.name).join(', ')}${unrated.length > 8 ? '...' : ''}`, [{label: 'Ir a Rating', run: async () => { showTab('rating'); $('#rt_onlyUnrated').checked = true; renderRatings(); }}]);
+  const gone = new Set(); D.CHANGELOG.forEach(e => MENTION_KEYS.forEach(k => { if (e[k] && typeof e[k] === 'string' && !L.some(l => sameLevelName(l.name, e[k]))) gone.add(e[k]); }));
+  if (gone.size) add('info', 'Changelog', `${gone.size} nombre${gone.size > 1 ? 's' : ''} de anuncios antiguos ya no existen en la lista (normal si eliminaste o renombraste niveles): ${[...gone].slice(0, 8).join(', ')}${gone.size > 8 ? '...' : ''}`);
+  for (const [k, label] of Object.entries(VALUE_KEYS)) {
+    const g = {}; L.forEach(l => { if (l[k]) { const key = String(l[k]).toLowerCase().replace(/\s+/g, ' ').trim(); (g[key] = g[key] || new Set()).add(l[k]); } });
+    for (const set of Object.values(g)) if (set.size > 1) add('warn', 'Valores', `${label}: hay variantes casi iguales: ${[...set].map(x => `«${x}»`).join(', ')}.`, [{label: 'Unificar valores', run: async () => { showTab('values'); $('#vl_key').value = k; renderValues(); }}]);
+  }
+  return issues;
+}
+async function fixName(oldName, newName) {
+  try {
+    const fresh = await loadAll(), nf = renameInData(fresh.files, oldName, newName, true, {changelog: false});
+    await commit(fresh, nf, {label: `Corregir «${oldName}» por «${newName}»`, verify: (nd, d0) => (canon(nd.LEVELS) !== canon(d0.LEVELS) || nd.CHANGELOG.length !== d0.CHANGELOG.length) ? ['otros datos alterados'] : []});
+  } catch (e) { fail(e); }
+}
+async function fixPurge(name) {
+  if (!(await ask({title: 'Quitar nombre', lines: [`Se quitará «${name}» de las listas de jugadores, del rating y de los paneles de Stats.`, 'Los anuncios del changelog no se tocan.'], ok: 'Quitar', danger: true}))) return;
+  try {
+    const fresh = await loadAll(), nf = purgeName(fresh.files, fresh.data, name);
+    await commit(fresh, nf, {label: `Quitar «${name}» de jugadores, rating y paneles`, verify: (nd, d0) => (canon(nd.LEVELS) !== canon(d0.LEVELS) || nd.CHANGELOG.length !== d0.CHANGELOG.length) ? ['otros datos alterados'] : []});
+  } catch (e) { fail(e); }
+}
+async function fixEnjoyment(name) {
+  try {
+    const fresh = await loadAll(), idx = fresh.data.LEVELS.findIndex(l => sameLevelName(l.name, name)), lv = fresh.data.LEVELS[idx];
+    const obj = orderedLevel(lv, {...lv, enjoyment: Number(lv.enjoyment)});
+    const nf = {...fresh.files, 'data/levels.js': replaceObjectAt(fresh.files['data/levels.js'], 'LEVELS', LEVEL_RE, idx, levelObjText(obj), fresh.data.LEVELS.length)};
+    await commit(fresh, nf, {label: `«${name}»: enjoyment a número`, verify: (nd, d0) => nd.LEVELS.every((l, k) => canon(l) === canon(k === idx ? obj : d0.LEVELS[k])) ? [] : ['niveles']});
+  } catch (e) { fail(e); }
+}
+function renderChecks() {
+  const out = $('#ck_out'); out.innerHTML = '';
+  if (!CK.ran) return;
+  const issues = runChecks(), cnt = {err: 0, warn: 0, info: 0}; issues.forEach(i => cnt[i.sev]++);
+  out.append(h('div', {class: 'card'}, h('b', {text: `${cnt.err} error${cnt.err === 1 ? '' : 'es'}, ${cnt.warn} aviso${cnt.warn === 1 ? '' : 's'}, ${cnt.info} información`}), '  ·  ', S.data.LEVELS.length + ' niveles, ' + S.data.PLAYERS.length + ' jugadores, ' + S.data.RATINGS.length + ' valoraciones, ' + S.data.CHANGELOG.length + ' anuncios revisados'));
+  if (!issues.length) out.append(h('p', {class: 'hint', style: 'text-align:center', text: 'No se ha encontrado ningún problema.'}));
+  for (const [sev, title] of [['err', 'Errores'], ['warn', 'Avisos'], ['info', 'Información']]) {
+    const list = issues.filter(i => i.sev === sev); if (!list.length) continue;
+    out.append(h('div', {class: 'sevhead', text: `${title} (${list.length})`}));
+    list.slice(0, 150).forEach(i => out.append(h('div', {class: 'issue ' + i.sev}, h('div', {class: 'body'}, h('small', {text: i.area}), i.msg), h('div', {class: 'acts'}, ...i.actions.map(a => h('button', {class: 'button white sm', onclick: () => a.run()}, a.label))))));
+    if (list.length > 150) out.append(h('p', {class: 'hint', text: `... y ${list.length - 150} más.`}));
+  }
+}
+/* ---------- Unificar valores ---------- */
+let VL = {edits: {}};
+function valueRows(key) {
+  const m = new Map(); S.data.LEVELS.forEach(l => { if (l[key] !== undefined && l[key] !== '') { const e = m.get(l[key]) || {value: l[key], names: []}; e.names.push(l.name); m.set(l[key], e); } });
+  const rows = [...m.values()].sort((a, b) => b.names.length - a.names.length);
+  const groups = {}; rows.forEach(r => { const k = String(r.value).toLowerCase().replace(/\s+/g, ' ').trim(); (groups[k] = groups[k] || []).push(r); });
+  rows.forEach(r => { const g = groups[String(r.value).toLowerCase().replace(/\s+/g, ' ').trim()]; r.variant = g.length > 1; r.best = g[0].value; });
+  return rows;
+}
+function renderValues() {
+  if (!S) return; const key = $('#vl_key').value, rows = valueRows(key), t = $('#vl_table');
+  t.innerHTML = '<thead><tr><th>Valor actual</th><th>Niveles</th><th>Nuevo valor</th><th>Ejemplos</th></tr></thead>'; const tb = h('tbody');
+  rows.forEach(r => {
+    const inp = h('input', {type: 'text', value: key in VL.edits && r.value in VL.edits[key] ? VL.edits[key][r.value] : r.value, 'data-v': r.value, autocomplete: 'off'});
+    const tr = h('tr', {class: r.variant ? 'dang' : ''});
+    const upd = () => { (VL.edits[key] = VL.edits[key] || {})[r.value] = inp.value; tr.classList.toggle('chg', inp.value !== r.value); valuesState(); };
+    inp.addEventListener('input', upd);
+    const tdIn = h('td', {}, inp); if (r.variant && r.best !== r.value) tdIn.append(' ', h('button', {class: 'button white sm', onclick: () => { inp.value = r.best; upd(); }}, `Usar «${r.best}»`));
+    tr.append(h('td', {}, h('b', {text: String(r.value)}), r.variant ? h('small', {class: 'muted', text: '  (variante de otro valor)'}) : ''), h('td', {text: r.names.length}), tdIn, h('td', {class: 'muted', text: r.names.slice(0, 4).join(', ') + (r.names.length > 4 ? '...' : '')}));
+    tb.append(tr);
+  });
+  if (!rows.length) tb.append(h('tr', {}, h('td', {colspan: 4, class: 'muted', text: 'Ningún nivel tiene valor en este campo.'})));
+  t.append(tb); valuesState();
+}
+function pendingValueChanges() {
+  const key = $('#vl_key').value, ed = VL.edits[key] || {}, rows = valueRows(key), out = {};
+  for (const r of rows) if (r.value in ed && ed[r.value].trim() !== r.value) out[r.value] = ed[r.value].trim();
+  return out;
+}
+function valuesState() {
+  const ch = pendingValueChanges(), n = S.data.LEVELS.filter(l => ch[l[$('#vl_key').value]] !== undefined).length;
+  $('#vl_state').textContent = n ? `${n} nivel${n > 1 ? 'es cambiarán' : ' cambiará'}` : 'Sin cambios'; $('#vl_state').classList.toggle('dirty', n > 0); $('#vl_save').disabled = !n;
+}
+async function saveValues() {
+  const btn = $('#vl_save'); btn.disabled = true;
+  try {
+    const key = $('#vl_key').value, ch = pendingValueChanges(), fresh = await loadAll(), L0 = fresh.data.LEVELS, N = L0.length;
+    let text = fresh.files['data/levels.js']; const exp = L0.map(l => l);
+    L0.forEach((l, i) => { if (l[key] !== undefined && ch[l[key]] !== undefined) { const o = orderedLevel(l, {...l, [key]: ch[l[key]]}); text = replaceObjectAt(text, 'LEVELS', LEVEL_RE, i, levelObjText(o), N); exp[i] = o; } });
+    const n = exp.filter((o, i) => o !== L0[i]).length;
+    const st = await commit(fresh, {...fresh.files, 'data/levels.js': text}, {label: `Unificar «${VALUE_KEYS[key]}» (${n} nivel${n > 1 ? 'es' : ''})`, verify: nd => canon(nd.LEVELS) === canon(exp) ? [] : ['niveles']});
+    if (st) { VL.edits[key] = {}; renderValues(); }
+  } catch (e) { fail(e); }
+  valuesState();
+}
+VIEWS.check = {
+  init() { $('#ck_run').addEventListener('click', () => { CK.ran = true; renderChecks(); }); },
+  refresh() { if (CK.ran) renderChecks(); },
+};
+VIEWS.values = {
+  init() { $('#vl_key').addEventListener('change', renderValues); $('#vl_save').addEventListener('click', saveValues); renderValues(); },
+  refresh() { VL.edits = {}; renderValues(); },
+};
+/* =====================================================================
+   PESTAÑA: COPIAS DE SEGURIDAD
+   ===================================================================== */
+const STAMP_RE = /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$/;
+const prettyStamp = st => { const m = /^(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})$/.exec(st); return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}:${m[6]}` : st; };
+const stampMs = st => { const m = /^(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})$/.exec(st); return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : 0; };
+async function listBackups() {
+  const names = (await FS.dirs('editor/backups')).filter(n => STAMP_RE.test(n)).sort().reverse(), items = [];
+  for (const n of names) {
+    let info = {}; try { info = JSON.parse(await FS.readText(`editor/backups/${n}/_info.json`)); } catch (e) {}
+    const files = (await FS.tree(`editor/backups/${n}`)).filter(f => f !== '_info.json').sort();
+    items.push({stamp: n, info, files});
+  }
+  return items;
+}
+async function renderBackups() {
+  const tok = ++BK.tok, box = $('#bk_list');
+  let items; try { items = await listBackups(); } catch (e) { if (tok === BK.tok) { box.innerHTML = ''; box.append(h('p', {class: 'hint', text: 'No se pudo leer la carpeta de copias: ' + e.message})); } return; }
+  if (tok !== BK.tok) return;                       // otra actualización más reciente tomó el relevo
+  box.innerHTML = ''; BK.items = items;
+  box.append(h('p', {class: 'hint', style: 'margin:0 0 8px', text: items.length ? `${items.length} copia${items.length > 1 ? 's' : ''} guardada${items.length > 1 ? 's' : ''}, de la más reciente a la más antigua.` : 'Todavía no hay copias: se crean solas con el primer cambio.'}));
+  for (const it of items) {
+    box.append(h('div', {class: 'bk', 'data-stamp': it.stamp},
+      h('div', {class: 'info'}, h('b', {text: prettyStamp(it.stamp)}), '  ', it.info.label || '(sin descripción)', h('small', {text: it.files.join(', ')})),
+      h('div', {class: 'acts', style: 'display:flex;gap:6px'}, h('button', {class: 'button white sm', onclick: () => restoreBackup(it)}, 'Restaurar'), h('button', {class: 'button white sm', onclick: () => deleteBackup(it)}, 'Borrar'))));
+  }
+}
+let BK = {items: [], tok: 0};
+async function restoreBackup(it) {
+  const data = it.files.filter(f => DATA_FILES.includes(f)), imgs = it.files.filter(f => f.startsWith('img/'));
+  if (!(await ask({title: 'Restaurar copia', lines: [`Se restaurarán los archivos de la copia del ${prettyStamp(it.stamp)}${it.info.label ? ' («' + it.info.label + '»)' : ''}:`, {list: it.files}, 'Antes se guarda el estado actual, así que podrás deshacerlo.'], ok: 'Restaurar', danger: true}))) return;
+  try {
+    const fresh = await loadAll(), nf = {...fresh.files};
+    for (const f of data) nf[f] = await FS.readText(`editor/backups/${it.stamp}/${f}`);
+    const st = await commit(fresh, nf, {label: `Restaurar la copia del ${prettyStamp(it.stamp)}`});
+    for (const f of imgs) await FS.write(f, await FS.readBytes(`editor/backups/${it.stamp}/${f}`));
+    if (!st && imgs.length) { logLine('Banners restaurados desde la copia.'); toast('Banners restaurados.', 'ok'); }
+    await renderBackups();
+  } catch (e) { fail(e); }
+}
+async function deleteBackups(list, title) {
+  const protect = lastOp ? lastOp.stamp : null, del = list.filter(x => x.stamp !== protect);
+  if (!del.length) { toast('No hay copias que borrar.', ''); return; }
+  if (!(await ask({title, lines: [`Se borrarán ${del.length} copia${del.length > 1 ? 's' : ''} de seguridad. Esta acción no se puede deshacer.`], ok: 'Borrar', danger: true}))) return;
+  try { for (const x of del) await FS.removeAll(`editor/backups/${x.stamp}`); logLine(`Borradas ${del.length} copias de seguridad.`); toast(`${del.length} copia${del.length > 1 ? 's' : ''} borrada${del.length > 1 ? 's' : ''}.`, 'ok'); await renderBackups(); } catch (e) { fail(e); }
+}
+const deleteBackup = it => deleteBackups([it], 'Borrar copia');
+VIEWS.backups = {
+  init() {
+    $('#bk_keepBtn').addEventListener('click', async () => { const n = Math.max(1, parseInt($('#bk_keep').value, 10) || 20); await renderBackups(); await deleteBackups(BK.items.slice(n), `Dejar solo las últimas ${n}`); });
+    $('#bk_daysBtn').addEventListener('click', async () => { const d = Math.max(1, parseInt($('#bk_days').value, 10) || 30), lim = Date.now() - d * 86400000; await renderBackups(); await deleteBackups(BK.items.filter(x => stampMs(x.stamp) < lim), `Borrar copias de más de ${d} días`); });
+  },
+  show() { renderBackups(); },
+  refresh() { if (!$('#tab-backups').classList.contains('hidden')) renderBackups(); },
+};
+/* =====================================================================
+   PESTAÑA: PUBLICAR CAMBIOS (carpeta para subir a GitHub, o Git directo en el .exe)
+   ===================================================================== */
+const TRACK_FILES = ['data/levels.js', 'data/profile.js', 'data/rating.js', 'data/changelog.js', 'js/app.js', 'css/custom.css', 'index.html'];
+let PB = {changes: [], manifest: null, gitOk: false, tok: 0};
+async function snapshotFiles() {
+  const out = {};
+  for (const f of TRACK_FILES) { try { out[f] = hashBytes(await FS.readBytes(f)); } catch (e) {} }
+  let imgs = []; try { imgs = await FS.list('img/levels'); } catch (e) {}
+  for (const n of imgs) { try { out['img/levels/' + n] = hashBytes(await FS.readBytes('img/levels/' + n)); } catch (e) {} }
+  return out;
+}
+async function readManifest() { try { return JSON.parse(await FS.readText('editor/published.json')); } catch (e) { return null; } }
+function diffSnapshots(base, cur) {
+  const out = [];
+  for (const [p, hsh] of Object.entries(cur)) { if (!(p in base)) out.push({path: p, kind: 'add'}); else if (base[p] !== hsh) out.push({path: p, kind: 'mod'}); }
+  for (const p of Object.keys(base)) if (!(p in cur)) out.push({path: p, kind: 'del'});
+  return out.sort((a, b) => a.path < b.path ? -1 : 1);
+}
+const KIND = {add: ['Nuevo', 'add'], mod: ['Modificado', 'mod'], del: ['Borrado', 'del']};
+async function markPublished(quiet) {
+  await FS.write('editor/published.json', JSON.stringify({time: new Date().toISOString(), files: await snapshotFiles()}, null, 1));
+  if (!quiet) { logLine('Estado actual marcado como publicado.'); toast('Marcado como publicado. A partir de ahora solo verás los cambios nuevos.', 'ok'); }
+  await renderPublish();
+}
+async function renderPublish() {
+  const tok = ++PB.tok, st = $('#pb_status'), ch = $('#pb_changes');
+  const manifest = await readManifest(), cur = await snapshotFiles();
+  if (tok !== PB.tok) return;                       // otra actualización más reciente tomó el relevo
+  st.innerHTML = ''; ch.innerHTML = ''; PB.manifest = manifest;
+  $('#pb_prepare').disabled = true;
+  if (!PB.manifest) {
+    st.append(h('p', {class: 'hint', style: 'text-align:center;margin:0'}, 'Todavía no hay un punto de partida. Si lo que tienes ahora en esta carpeta ya está subido a GitHub, pulsa «Marcar como ya publicado»: desde entonces el editor te dirá qué archivos han cambiado.'));
+    PB.changes = []; $('#pb_gitPanel').classList.toggle('hidden', !PB.gitOk); return;
+  }
+  PB.changes = diffSnapshots(PB.manifest.files, cur);
+  st.append(h('p', {class: 'hint', style: 'margin:0 0 10px', text: `Última publicación marcada: ${new Date(PB.manifest.time).toLocaleString()}. ${PB.changes.length ? PB.changes.length + ' archivo' + (PB.changes.length > 1 ? 's' : '') + ' con cambios.' : 'No hay cambios pendientes.'}`}));
+  PB.changes.forEach((c, i) => ch.append(h('label', {class: 'cb', 'data-path': c.path}, h('input', {type: 'checkbox', checked: true, 'data-i': i}), h('span', {class: 'chip ' + KIND[c.kind][1], text: KIND[c.kind][0]}), h('span', {class: 'file', text: c.path}))));
+  $('#pb_prepare').disabled = !PB.changes.length; $('#pb_gitPanel').classList.toggle('hidden', !PB.gitOk);
+}
+const selectedChanges = () => $$('#pb_changes input:checked').map(c => PB.changes[+c.dataset.i]);
+async function prepareUpload() {
+  try {
+    const sel = selectedChanges(); if (!sel.length) throw new Error('Marca al menos un archivo.');
+    const st = stamp(), base = `editor/para-subir/${st}`;
+    for (const c of sel.filter(x => x.kind !== 'del')) await FS.write(`${base}/${c.path}`, await FS.readBytes(c.path));
+    const dels = sel.filter(x => x.kind === 'del').map(x => x.path);
+    await FS.write(`${base}/_LEEME-subir.txt`, ['Archivos de esta carpeta: copia su contenido a tu repositorio de GitHub respetando las carpetas.', 'En la web de GitHub: Add file > Upload files, y arrastra las carpetas "data", "img", "js"... de aquí.', dels.length ? '\nArchivos que debes BORRAR en GitHub (ya no existen):\n' + dels.map(d => ' - ' + d).join('\n') : ''].join('\n'));
+    logLine(`Carpeta para subir preparada: ${base}`);
+    const out = $('#pb_prepared'); out.innerHTML = ''; out.append(`Carpeta creada: `, h('span', {class: 'file', text: base}), `. Sube su contenido a GitHub (Add file > Upload files).${dels.length ? ' Recuerda borrar en GitHub: ' + dels.join(', ') + '.' : ''} Cuando lo hayas subido, pulsa «Marcar como ya publicado». `);
+    if (FS.go && window.goOpen) out.append(h('button', {class: 'button white sm', onclick: () => FS.openFolder(base)}, 'Abrir la carpeta'));
+    toast('Carpeta preparada en ' + base, 'ok');
+  } catch (e) { fail(e); }
+}
+/* ---- Git (solo en el programa .exe y si Git está instalado) ---- */
+const gitOut = (cmd, r) => { const o = $('#pb_out'); o.textContent += `> git ${cmd.join(' ')}\n${(r.out || '').trim()}\n${r.ok ? '' : '(falló)\n'}\n`; o.scrollTop = o.scrollHeight; };
+async function gitRun(args) { const r = await FS.git(args); gitOut(args, r); return r; }
+async function gitStatus() { $('#pb_out').textContent = ''; await gitRun(['status', '--short', '--branch']); }
+async function gitPull() { $('#pb_out').textContent = ''; try { const r = await gitRun(['pull', '--rebase', '--autostash']); if (r.ok) { toast('Cambios de GitHub traídos.', 'ok'); await reload(); await renderPublish(); } else toast('No se pudo hacer pull. Mira el detalle abajo.', 'err'); } catch (e) { fail(e); } }
+async function gitPush() {
+  const btn = $('#pb_push'); btn.disabled = true; $('#pb_out').textContent = '';
+  try {
+    const sel = selectedChanges(), msg = $('#pb_msg').value.trim(); if (!sel.length) throw new Error('Marca al menos un archivo para subir.'); if (!msg) throw new Error('Escribe un mensaje para el commit.');
+    if (!(await ask({title: 'Subir a GitHub', lines: [`Se subirán ${sel.length} archivo${sel.length > 1 ? 's' : ''} con el mensaje «${msg}».`, {list: sel.map(s => `${KIND[s.kind][0]}: ${s.path}`).slice(0, 12)}], ok: 'Subir'}))) { btn.disabled = false; return; }
+    let r = await gitRun(['add', '-A', '--', ...sel.map(s => s.path)]); if (!r.ok) throw new Error('git add falló.');
+    r = await gitRun(['commit', '-m', msg]); if (!r.ok && !/nothing to commit|nada para hacer commit|no changes added/i.test(r.out)) throw new Error('git commit falló.');
+    r = await gitRun(['push']); if (!r.ok) throw new Error('git push falló. Si dice que hay cambios remotos, pulsa antes «Traer cambios de GitHub (pull)».');
+    logLine(`Subido a GitHub: ${sel.length} archivos.`); toast('Subido a GitHub.', 'ok'); await markPublished(true);
+  } catch (e) { fail(e); }
+  btn.disabled = false;
+}
+VIEWS.publish = {
+  init() {
+    $('#pb_refresh').addEventListener('click', renderPublish); $('#pb_prepare').addEventListener('click', prepareUpload); $('#pb_mark').addEventListener('click', () => markPublished(false).catch(fail));
+    $('#pb_status_btn').addEventListener('click', gitStatus); $('#pb_pull').addEventListener('click', gitPull); $('#pb_push').addEventListener('click', gitPush);
+  },
+  async show() {
+    PB.gitOk = false; if (FS.hasGit()) { try { PB.gitOk = !!(await FS.git(['--version'])).ok; } catch (e) {} }
+    await renderPublish();
+  },
+  refresh() { if (!$('#tab-publish').classList.contains('hidden')) renderPublish(); },
+};
+/* =====================================================================
+   AVISO DE CAMBIOS HECHOS FUERA DEL EDITOR (otra persona, Git, edición a mano)
+   ===================================================================== */
+let extSeen = 0, extTimer = null;
+async function checkExternal() {
+  if (!S || (!FS.root && !FS.go)) return false;
+  try {
+    let diff = false; for (const f of DATA_FILES) if ((await FS.readText(f)) !== S.files[f]) { diff = true; break; }
+    if (!diff) { extSeen = 0; $('#extBanner').classList.add('hidden'); return false; }
+    extSeen++; if (extSeen >= 2) $('#extBanner').classList.remove('hidden');      // dos lecturas seguidas para evitar falsos avisos mientras se guarda
+    return extSeen >= 2;
+  } catch (e) { return false; }
+}
+function startExtWatch() {
+  if (extTimer) return; extTimer = setInterval(() => { if (!document.hidden) checkExternal(); }, 6000);
+  $('#btnExtReload').addEventListener('click', async () => { try { await reload(); extSeen = 0; $('#extBanner').classList.add('hidden'); toast('Datos recargados desde los archivos.', 'ok'); } catch (e) { fail(e); } });
+}
+
+/* =====================================================================
+   ARRANQUE
+   ===================================================================== */
+$('#btnPick').addEventListener('click', pickFolder);
+$('#btnChange').addEventListener('click', pickFolder);
+$('#btnReconnect').addEventListener('click', async () => {
+  try { if ((await remembered.requestPermission({mode: 'readwrite'})) === 'granted') await useDirectory(remembered); } catch (e) { showErr(e.message); }
+});
+if (typeof window.goRead === 'function') useBridge();                  // dentro de Demonlist Editor.exe
+else if (!window.showDirectoryPicker) { $('#unsupported').classList.remove('hidden'); $('#btnPick').disabled = true; }
+else tryRemembered();
+
+/* Para pruebas automáticas */
+window.DemonEditor = {useDirectory, useBridge, showTab, checkExternal, autoConfirm: false, lastAsk: null, state: () => S, internals: {FS, loadAll, insertLevel, insertAtTop, addLevelToPlayer, removeLevelFromPlayer, removeObjects, cutElement, replaceHighlights, levelLine, changelogBlock, ratingLine, clSentence, matchClose, evalData, buildDeletePlan, listObjects, levelObjText, orderedLevel, entryText, playerText, renameInData, purgeName, moveLevelBlock, swapLevelBlocks, replaceObjectAt, appendObject, removeObjectAt, arrayStrings, profileTokens, lev, suggestLevel, hashBytes, buildMovePlan, LEVEL_RE, RATING_RE, CHANGE_RE, PLAYER_RE, VIEWS}};
+})();
+</script>
+</body>
+</html>
