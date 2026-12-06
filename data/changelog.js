@@ -20,6 +20,7 @@
 //                  "This pushes X into the Extended List."  (con  into: "Legacy"  se cambia el nombre de la lista).
 //   explanation -> texto largo. Si lo pones, el anuncio muestra una flecha que despliega "Explanation of the change".
 const CHANGELOG = [
+  {date: "2026-12-06", type: "added", level: "Prismatic Haze", to: 50, above: "Sigma Interface", below: "Karma", pushes: "Sigma Interface"},
   {date: "2026-12-06", type: "lowered", level: "Minions", from: 63, to: 72, above: "Neferrous", below: "Troll Level",
     explanation: "The level was initially placed at that spot beacuse of the horrendous chokepoint at the end of the level, looking back at it... its not that interesting of a chokepoint. So it was decided to move the level down by a ton, winning just so ever slightly over the bottom of the list to levels such as Acu and Neferrous, but losing to Troll Level."
   },

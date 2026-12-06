@@ -5,7 +5,7 @@ const PROFILE = {
   welcome: "Welcome to my personal extreme demon list! Here you will find every extreme demon I have completed, with stats, notes and ranking.",
   highlights: {
     "Top 5 favourite": ["X84", "Ghoul", "Xronier", "Berserk", "Gravity"],
-    "Top 5 least favourite": ["Distraught", "Cloud", "Mystic", "Acu", "Nowdead"],
+    "Top 5 least favourite": ["Distraught", "Cloud", "Mystic", "Acu", "Prismatic Haze"],
     "Top 5 luckiest": ["Hyper Liminal", "Delta Interface", "UltraSans", "Aftermath", "Ghoul"],
     "Top 5 least lucky": ["Cloud", "Acu", "Mystic", "Diamond Disco", "Milo"]
   }
@@ -38,25 +38,25 @@ const PLAYERS = [
     "Annihilation Nation", "Zettabyte", "Hidden in the Sand", "Troll Level", "Acu"
   ]},
   {name: "EMI", tag: "Mikan",country: "cl", levels: [
-    "arctic lights", "eternal moment", "omega", "wasureta", "Sonic wave", "Erebus", "Chromatic haze", "Delta Interface", "aesthetic", "distraught",
+    "Prismatic Haze", "arctic lights", "eternal moment", "omega", "wasureta", "Sonic wave", "Erebus", "Chromatic haze", "Delta Interface", "aesthetic", "distraught",
     "Black blizzard", "chroma ii", "blade of justice", "Bloodbath", "moment", "untitled", "aftermath", "Cataclysm", "niwa", "troll level", "acu", "red world"
   ]},
   {name: "Zesorque", tag: "HOLA", country: "es", levels: [
-    "arctic lights", "Sonic wave", "Delta Interface", "Bausha vortex", "chroma ii", "betrayal of fate", "Bloodbath", "sigma interface","aftermath",
+    "Prismatic Haze", "arctic lights", "Sonic wave", "Delta Interface", "Bausha vortex", "chroma ii", "betrayal of fate", "Bloodbath", "sigma interface","aftermath",
    "Cataclysm", "nowdead", "red world rebirth", "niwa", "acu", "redworld"
   ]},
   {name: "Neutrark", tag: "HOLA", country: "es", levels: [
-    "arctic lights", "wasureta", "chroma ii", "milo", "infinite inversion", "gravity", "moment", "untitled",
+    "Prismatic Haze", "arctic lights", "wasureta", "chroma ii", "milo", "infinite inversion", "gravity", "moment", "untitled",
     "annihilation nation", "nowdead", "napalm", "zettabyte", "voided", "cataclysm", "misty mountains",
     "niwa", "troll level", "acu", "the super hotdog", "rauchkamer"
   ]},
 
   {name: "Tahi", tag: "HOLA", country: "es", levels: [
-    "arctic lights", "wasureta", "Moment", "Aftermath", "niwa", "troll level", "Acu", "the super hotdog"
+    "Prismatic Haze", "arctic lights", "wasureta", "Moment", "Aftermath", "niwa", "troll level", "Acu", "the super hotdog"
   ]},
 
   {name: "Sarili", tag: "HOLA", country: "ro", levels: [
-    "niwa", "Acu"
+    "Prismatic Haze", "niwa", "Acu"
   ]},
 
   {name: "Samule", tag: "HOLA", country: "es", levels: [
