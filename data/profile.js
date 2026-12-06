@@ -63,4 +63,17 @@ const PLAYERS = [
     "annihilation nation", "nowdead", "napalm", "zettabyte", "voided", "cataclysm", "misty mountains",
     "niwa", "troll level", "acu", "the super hotdog", "rauchkamer"
   ]},
+
+  {name: "Tahi", tag: "HOLA", country: "es", levels: [
+    "arctic lights", "wasureta", "Moment", "Aftermath", "niwa", "troll level", "Acu", "the super hotdog"
+  ]},
+
+  {name: "Sarili", tag: "HOLA", country: "ro", levels: [
+    "niwa", "Acu"
+  ]},
+
+  {name: "Samule", tag: "HOLA", country: "es", levels: [
+    "Storming Summit", "Wasureta", "Rash", "Bloodbath", "Gravity", "Moment", "Untitled", "Sigma Interface", "Nowdead",
+    "Napalm", "Cataclysm", "Niwa", "Acu", "Rauchkammer"
+  ]},
 ];
