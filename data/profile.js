@@ -51,8 +51,8 @@ const PLAYERS = [
     "niwa", "troll level", "acu", "the super hotdog", "rauchkamer"
   ]},
 
-  {name: "Tahi", tag: "HOLA", country: "es", levels: [
-    "Prismatic Haze", "arctic lights", "wasureta", "moment", "aftermath", "niwa", "troll level", "Acu", "the super hotdog"
+  {name: "Tahi", tag: "QUIERO UNA PANCHA", country: "es", levels: [
+    "Chromatic Haze", "Prismatic Haze", "arctic lights", "wasureta", "moment", "aftermath", "niwa", "Acu", "the super hotdog"
   ]},
 
   {name: "Sarili", tag: "HOLA", country: "ro", levels: [

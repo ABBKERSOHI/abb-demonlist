@@ -13,5 +13,10 @@
 // above = nivel que queda justo DEBAJO en el ranking, below = nivel justo ENCIMA (bórralo si no hay).
 // OPCIONALES: by -> quién lo ha completado, por ejemplo "[HOLA] Tahi" (añade ", completed by ..."); explanation -> texto desplegable.
 const COMPIS_CHANGELOG = [
-  {date: "2026-12-11", type: "added", level: "FRAGILE", to: 1, by: "[HOLA] Tahi"},
+  {date: "2026-12-11", type: "added", level: "Jigsaw", to: 9, above: "FRAGILE", below: "SaulGoodman"},
+  {date: "2026-12-11", type: "added", level: "The Rupture", to: 10, above: "Bloodlust", below: "FRAGILE"},
+  {date: "2026-12-11", type: "added", level: "Bloodlust", to: 10, above: "Call Me Maybe", below: "FRAGILE"},
+  {date: "2026-12-11", type: "added", level: "Sakupen Circles", to: 4, above: "Firework", below: "CHIL"},
+  {date: "2026-12-11", type: "added", level: "Call Me Maybe", to: 9, above: "Storming Summit", below: "FRAGILE"},
+  {date: "2026-12-11", type: "added", level: "Storming Summit", to: 9, below: "FRAGILE"},
 ];
