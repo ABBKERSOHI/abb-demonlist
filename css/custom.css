@@ -318,3 +318,56 @@ body.wide .left{max-width:100%;min-width:100%}body.wide .right{display:none}
 .rec-list li{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 10px;font-weight:700;font-size:1.05em}
 .rec-list li:nth-child(odd){background:rgba(0,0,0,.18)}.rec-list li:nth-child(even){background:rgba(255,255,255,.04)}
 .rec-list .flag{height:20px}
+
+/* =====================================================================
+   BARRA CON SCROLL HORIZONTAL
+   Con 6 apartados la barra no siempre cabe: en vez de saltar de línea o desbordar la página,
+   la fila de apartados se desliza hacia los lados (dedo en móvil, rueda/trackpad en ordenador).
+   ===================================================================== */
+header nav{flex-wrap:nowrap}
+header nav .nav-group:first-child{flex:none}
+header nav .nav-group-right{flex:0 1 auto;min-width:0;justify-content:flex-start;margin-left:auto;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+header nav .nav-group-right::-webkit-scrollbar{display:none}
+header nav .nav-item{flex:0 0 auto;white-space:nowrap}
+@media (max-width:900px){
+  header nav .nav-group,header nav .nav-group-right{width:100%}
+  header nav .nav-group-right{margin-left:0}
+  header nav .nav-item{padding:0 14px;font-size:12px;letter-spacing:0}
+}
+
+/* =====================================================================
+   TEMA "COMPIS LIST": verde en vez de azul, y botones verde pastel en vez de morado pastel.
+   Se activa solo en las páginas de la Compis list (la clase theme-compis la pone app.js en <html>).
+   Para cambiar los colores: modifica las variables de aquí.
+   ===================================================================== */
+html.theme-compis{
+  --accent:#a0e6ba; --accent-hover:#88d6a6; --accent-click:#71c28f;     /* verde pastel (botones y pestaña activa) */
+  --page-bg:#0e1913;
+  --color-bg:#1b2a22;
+  --color-text:#dcebe2;
+  --color-border:#355245;
+  --color-border-broken:#54755f;
+  --color-link:#8fe0b4;
+  --color-link-dark:#8fe0b4;
+  --color-pc-button-bg:var(--accent);
+  --color-pc-button-bg-hover:var(--accent-hover);
+  --color-pc-button-bg-click:var(--accent-click);
+  --color-pc-button-text:#0d2a1a;            /* texto oscuro: se lee mejor sobre verde pastel */
+  --color-pc-button-text-click:#0d2a1a;
+  --color-unobstrusive-button-bg:var(--color-bg);
+  --color-unobstrusive-button-bg-hover:#26392f;
+  --color-unobstrusive-button-bg-click:#304a3c;
+}
+html.theme-compis .fade{border-color:#365a48}
+html.theme-compis q{color:#bcd2c5}
+html.theme-compis .search,html.theme-compis .sv-search{border-color:#6b9480}
+html.theme-compis ::placeholder{color:#83a592}
+html.theme-compis .card{background:#243a2e}
+html.theme-compis .sv-done a:hover,html.theme-compis .panel h2 a:hover,html.theme-compis .nav-item:hover{color:#c4f2da}
+html.theme-compis .thumb{background-color:#0a120d}
+html.theme-compis footer{background:#0a120d;box-shadow:0 -1px 10px 6px #0a120d}   /* el brillo de arriba del pie era azul/rosado: ahora del mismo verde */
+/* en pantallas grandes los 6 apartados caben sin scroll si se reduce un poco el tamaño del texto */
+@media (min-width:1251px) and (max-width:1399px){header nav .nav-icon{font-size:16px;white-space:nowrap}header nav .nav-item{font-size:13px;padding-left:10px;padding-right:10px}}
+@media (min-width:901px) and (max-width:1100px){header nav .nav-icon{font-size:13px}header nav .nav-item{font-size:11px;padding-left:7px;padding-right:7px}}
+@media (min-width:1400px){header nav .nav-icon{font-size:20px;white-space:nowrap}header nav .nav-item{font-size:15px;padding-left:13px;padding-right:13px}}

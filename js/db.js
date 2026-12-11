@@ -25,7 +25,7 @@ async function loadFromSupabase() {
     sbGet('completions', 'select=player_id,level_id&limit=10000')]);
   if (!lv.length) throw new Error('la tabla levels está vacía');
   const nameById = Object.fromEntries(lv.map(l => [l.id, l.name]));
-  const levels = lv.map(l => ({name: l.name, tier: l.tier, length: l.length, date: l.completed || '',
+  const levels = lv.map(l => ({name: l.name, tier: l.tier, length: l.length, date: l.completed || '', time: (l.completed_time || '00:00').slice(0, 5),
     attempts: l.attempts !== null && l.attempts !== '' && !isNaN(l.attempts) ? Number(l.attempts) : l.attempts,
     worstDeath: l.worst_death, enjoyment: l.enjoyment, luck: l.luck, recommend: l.recommend, type: l.type,
     balance: l.balance, video: l.video, notes: l.notes, img: l.img}));
