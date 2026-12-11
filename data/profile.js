@@ -4,10 +4,10 @@ const PROFILE = {
   name: "Abb",
   welcome: "Welcome to my personal extreme demon list! Here you will find every extreme demon I have completed, with stats, notes and ranking.",
   highlights: {
-    "Top 5 favourite": ["X84", "Ghoul", "Xronier", "Berserk", "Gravity"],
-    "Top 5 least favourite": ["Distraught", "Cloud", "Mystic", "Acu", "Prismatic Haze"],
-    "Top 5 luckiest": ["Hyper Liminal", "Delta Interface", "UltraSans", "Aftermath", "Ghoul"],
-    "Top 5 least lucky": ["Cloud", "Acu", "Mystic", "Diamond Disco", "Milo"]
+    "Top 5 favourite": ["X84", "Ghoul", "Xronier", "Berserk", "gravity"],
+    "Top 5 least favourite": ["distraught", "cloud", "Mystic", "Acu", "Prismatic Haze"],
+    "Top 5 luckiest": ["Hyper Liminal", "Delta Interface", "UltraSans", "aftermath", "Ghoul"],
+    "Top 5 least lucky": ["cloud", "Acu", "Mystic", "Diamond Disco", "milo"]
   }
 };
 
@@ -34,8 +34,8 @@ const POINTS_CURVE = 1.1;
 const PLAYERS = [
   {name: "ABB", tag: "KRSH", country: "es"},
   {name: "JustCheesy", tag: "Mikan", country: "es", levels: [
-    "Storming Summit", "Black Blizzard", "Rash", "Betrayal of Fate", "Playing Possum", "To the Blue Moon",
-    "Annihilation Nation", "Zettabyte", "Hidden in the Sand", "Troll Level", "Acu"
+    "Storming Summit", "Black Blizzard", "RASH", "Betrayal of Fate", "playing possum", "To The Blue Moon",
+    "Annihilation Nation", "Zettabyte", "Hidden in the Sand", "troll levle", "Acu"
   ]},
   {name: "EMI", tag: "Mikan",country: "cl", levels: [
     "Prismatic Haze", "arctic lights", "eternal moment", "omega", "wasureta", "Sonic wave", "Erebus", "Chromatic haze", "Delta Interface", "aesthetic", "distraught",
@@ -52,7 +52,7 @@ const PLAYERS = [
   ]},
 
   {name: "Tahi", tag: "HOLA", country: "es", levels: [
-    "Prismatic Haze", "arctic lights", "wasureta", "Moment", "Aftermath", "niwa", "troll level", "Acu", "the super hotdog"
+    "Prismatic Haze", "arctic lights", "wasureta", "moment", "aftermath", "niwa", "troll level", "Acu", "the super hotdog"
   ]},
 
   {name: "Sarili", tag: "HOLA", country: "ro", levels: [
@@ -60,7 +60,7 @@ const PLAYERS = [
   ]},
 
   {name: "Samule", tag: "HOLA", country: "es", levels: [
-    "Storming Summit", "Wasureta", "Rash", "Bloodbath", "Gravity", "Moment", "Untitled", "Sigma Interface", "Nowdead",
-    "Napalm", "Cataclysm", "Niwa", "Acu", "Rauchkamer"
+    "Storming Summit", "Wasureta", "RASH", "Bloodbath", "gravity", "moment", "Untitled", "Sigma Interface", "nowdead",
+    "Napalm", "Cataclysm", "niwa", "Acu", "rauchkammer"
   ]},
 ];

@@ -13,5 +13,5 @@
 // above = nivel que queda justo DEBAJO en el ranking, below = nivel justo ENCIMA (bórralo si no hay).
 // OPCIONALES: by -> quién lo ha completado, por ejemplo "[HOLA] Tahi" (añade ", completed by ..."); explanation -> texto desplegable.
 const COMPIS_CHANGELOG = [
-  {date: "2026-12-11", type: "added", level: "Fragile", to: 1, by: "[HOLA] Tahi"},
+  {date: "2026-12-11", type: "added", level: "FRAGILE", to: 1, by: "[HOLA] Tahi"},
 ];

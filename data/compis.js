@@ -12,5 +12,5 @@ const COMPIS_INFO = {
   welcome: "The hardest levels beaten by Abb's friends, ranked. Levels outside Abb's own list are welcome here too."
 };
 const COMPIS = [
-  {"name": "Fragile", "tier": "MERCILESS", "video": "https://youtu.be/Rx6Wjj3F-Tc?si=B-UheZgYUZKDQf7t", "date": "2026-07-04", "attempts": 244685},
+  {"name": "FRAGILE", "tier": "MERCILESS", "video": "https://youtu.be/Rx6Wjj3F-Tc?si=B-UheZgYUZKDQf7t", "date": "2026-07-04", "attempts": 244685},
 ];

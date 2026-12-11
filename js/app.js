@@ -235,22 +235,51 @@ function statsView() {
       <div class="sv-right" id="pprof">${profile(players()[selPlayer])}</div></div></section>`;
 }
 
+
+/* ---------- CHECKLIST (niveles de la NLW por tiers; los que Abb ha pasado salen marcados en SU tier) ---------- */
+function checklistPage() {
+  const order = TIERS.map(t => t[0]).reverse();                       /* de más fácil a más difícil, como en la spreadsheet */
+  const cols = Object.fromEntries(order.map(n => [n, []]));
+  const byName = {}, entries = [];
+  (typeof CHECKLIST !== 'undefined' ? CHECKLIST : []).forEach(t => t.levels.forEach(name => {
+    const e = {name, tier: cols[t.tier] ? t.tier : null, done: null}; if (!e.tier) return;
+    entries.push(e); (byName[norm(name)] ||= []).push(e);
+  }));
+  /* cada nivel de Abb se empareja por nombre; si hay varios niveles con el mismo nombre, el de tier más cercano al suyo */
+  LEVELS.forEach(l => {
+    const t = base(l.tier), c = (byName[norm(l.name)] || []).filter(e => !e.done);
+    if (!c.length) { if (cols[t]) entries.push({name: l.name, tier: t, done: l}); return; }   /* niveles que no están en la NLW (sin rating o sin colocar): se añaden igualmente en su tier */
+    const d = e => Math.abs(order.indexOf(e.tier) - order.indexOf(t));
+    c.sort((a, b) => d(a) - d(b)); const e = c[0]; e.done = l; if (cols[t]) e.tier = t;
+  });
+  entries.forEach(e => cols[e.tier].push(e));
+  const total = entries.length, done = entries.filter(e => e.done).length;
+  const col = n => { const c = TM[n], items = cols[n].sort((a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base', numeric: true})), d = items.filter(e => e.done).length;
+    return `<div class="ck-col${items.length ? '' : ' empty'}" style="--t:${c.t};--b:${c.b};--x:${c.x}"><div class="ck-head"><span>${n}</span><b>${d}/${items.length}</b></div>
+      <ul class="ck-list">${items.length ? items.map(e => `<li class="${e.done ? 'done' : ''}"><i class="ck-box">${e.done ? '<i class="fa fa-check"></i>' : ''}</i>${e.done ? `<a href="#/${e.done.rank}">${esc(e.name)}</a>` : `<span>${esc(e.name)}</span>`}</li>`).join('') : '<li class="none">No levels</li>'}</ul></div>`; };
+  return `<section class="panel fade"><h1 class="sv-top" style="margin-bottom:6px">Checklist</h1>
+    <p class="rate-note">All the non-list-worthy extreme demons, by tier. A level is ticked when Abb has beaten it, and it sits in the tier she places it in.</p>
+    <div class="ck-total"><b>${done}</b> / ${total} levels beaten</div>
+    <div class="ck-cols">${order.map(col).join('')}</div>
+    <p class="rate-note ck-credit">Level lists from the <a href="https://docs.google.com/spreadsheets/d/1YxUE2kkvhT2E6AjnkvTf-o8iu_shSLbuFkEFcZOvieA/" target="_blank" rel="noopener">Non-Listworthy</a> and <a href="https://docs.google.com/spreadsheets/d/15YvW2rRQKlkNpdFMTaRt9CWefDkng6BSh6xRDXSw9r8/" target="_blank" rel="noopener">Listworthy</a> Extreme Demons spreadsheets, made by the NLW team. Updated automatically.</p></section>`;
+}
+
 function render() {
   const s = calc(), route = location.hash, r = route.replace('#/', ''), l = LEVELS.find(x => x.rank === parseInt(r));
   const cm = /^compis(?:\/(\d+))?$/.exec(r), cl = cm && cm[1] ? COMPIS.find(x => x.rank === +cm[1]) : null;
-  const page = cm ? (cl ? 'compislevel' : 'compis') : ['stats', 'rating', 'viewer', 'changelog', 'compischangelog'].includes(r) ? r : l ? 'level' : 'list';
+  const page = cm ? (cl ? 'compislevel' : 'compis') : ['stats', 'rating', 'viewer', 'changelog', 'compischangelog', 'checklist'].includes(r) ? r : l ? 'level' : 'list';
   const wide = !['list', 'level', 'compis', 'compislevel'].includes(page), isCompis = ['compis', 'compislevel', 'compischangelog'].includes(page);
   document.body.classList.toggle('wide', wide);
   document.body.classList.toggle('is-list', page === 'list' || page === 'compis');
   document.documentElement.classList.toggle('theme-compis', isCompis);   /* tema verde de la Compis list */
-  $('#main').innerHTML = page === 'compis' ? compisOverview() : page === 'compislevel' ? compisDetail(cl) : page === 'stats' ? statsPage(s) : page === 'rating' ? ratingPage() : page === 'viewer' ? statsView() : page === 'changelog' ? changelogPage() : page === 'compischangelog' ? changelogPage(true) : l ? detail(l) : overview();
+  $('#main').innerHTML = page === 'compis' ? compisOverview() : page === 'compislevel' ? compisDetail(cl) : page === 'stats' ? statsPage(s) : page === 'rating' ? ratingPage() : page === 'viewer' ? statsView() : page === 'changelog' ? changelogPage() : page === 'compischangelog' ? changelogPage(true) : page === 'checklist' ? checklistPage() : l ? detail(l) : overview();
   $('#side').innerHTML = wide ? '' : isCompis ? compisSide() : listSide();
   watch();
   document.querySelectorAll('nav [data-r]').forEach(a => a.classList.toggle('active', a.dataset.r === (page === 'level' ? 'list' : page === 'compislevel' ? 'compis' : page)));
   /* barra con scroll horizontal: se centra el apartado activo */
   const ai = document.querySelector('nav .nav-item.active'), ag = ai && ai.parentElement;
   if (ag && ag.scrollWidth > ag.clientWidth) ag.scrollLeft = ai.offsetLeft - (ag.clientWidth - ai.offsetWidth) / 2;
-  const names = {stats: "Abb's Stats", rating: 'Rating', viewer: 'Stats Viewer', changelog: 'Changelog', compis: 'Compis list', compischangelog: 'Compis changelog'};
+  const names = {stats: "Abb's Stats", rating: 'Rating', viewer: 'Stats Viewer', changelog: 'Changelog', compis: 'Compis list', compischangelog: 'Compis changelog', checklist: 'Checklist'};
   document.title = (page === 'level' ? `#${l.rank} ${l.name}` : page === 'compislevel' ? `#${cl.rank} ${cl.name}` : names[page] || "Abb's Extreme Demonlist") + (page === 'list' ? '' : " · Abb's Demonlist");
   const q = $('#q'); if (q) q.oninput = e => { query = e.target.value.toLowerCase(); if (route.length > 2) location.hash = '#/'; else { $('#main').innerHTML = overview(); watch(); } };
   const cq = $('#cq'); if (cq) cq.oninput = e => { cquery = e.target.value.toLowerCase(); if (page !== 'compis') location.hash = '#/compis'; else { $('#main').innerHTML = compisOverview(); watch(); } };
