@@ -39,7 +39,7 @@ const PLAYERS = [
   ]},
   {name: "EMI", tag: "Mikan",country: "cl", levels: [
     "Prismatic Haze", "arctic lights", "eternal moment", "omega", "wasureta", "Sonic wave", "Erebus", "Chromatic haze", "Delta Interface", "aesthetic", "distraught",
-    "Black blizzard", "chroma ii", "blade of justice", "Bloodbath", "moment", "untitled", "aftermath", "Cataclysm", "niwa", "troll level", "acu", "red world"
+    "Black blizzard", "chroma ii", "blade of justice", "Bloodbath", "moment", "untitled", "aftermath", "Cataclysm", "niwa", "troll levle", "acu", "red world"
   ]},
   {name: "Zesorque", tag: "HOLA", country: "es", levels: [
     "Prismatic Haze", "arctic lights", "Sonic wave", "Delta Interface", "Bausha vortex", "chroma ii", "betrayal of fate", "Bloodbath", "sigma interface","aftermath",
@@ -48,7 +48,7 @@ const PLAYERS = [
   {name: "Neutrark", tag: "HOLA", country: "es", levels: [
     "Prismatic Haze", "arctic lights", "wasureta", "chroma ii", "milo", "infinite inversion", "gravity", "moment", "untitled",
     "annihilation nation", "nowdead", "napalm", "zettabyte", "voided", "cataclysm", "misty mountains",
-    "niwa", "troll level", "acu", "the super hotdog", "rauchkamer"
+    "niwa", "troll levle", "acu", "the super hotdog", "rauchkammer"
   ]},
 
   {name: "Tahi", tag: "QUIERO UNA PANCHA", country: "es", levels: [

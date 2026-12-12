@@ -20,6 +20,7 @@
 //                  "This pushes X into the Extended List."  (con  into: "Legacy"  se cambia el nombre de la lista).
 //   explanation -> texto largo. Si lo pones, el anuncio muestra una flecha que despliega "Explanation of the change".
 const CHANGELOG = [
+  {date: "2026-12-12", type: "added", level: "Decay", to: 71, above: "Misty Mountains", below: "Fun Friday"},
   {date: "2026-12-11", type: "added", level: "Fun Friday", to: 70, above: "Misty Mountains", below: "Cataclysm"},
   {date: "2026-12-07", type: "raised", level: "Summer Sky", from: 34, to: 25, above: "Bausha Vortex", below: "Berserk",
     explanation: "Considering the opinions of some players who beat the level and other who have significant progress, we came to the obvious conclussion that Summer Sky is so much harder. Summer Sky won against: #33 - Darkened, #32 - Wild Rose, #31 - Rash, #30 - Milo, #29 - Necrocide, #28 - Mystic, #27 - Chroma II, #26 - Cloud #25, - Bausha Vortex. Summer Sky lost against: #24 - Berserk, #23 - Hyper Liminal, #22 - Black Blizzard. Conclusion: Summer Sky sits best placed over Bausha Vortex, at #25."
