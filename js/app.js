@@ -59,9 +59,10 @@ function calc() {
 const card = (v, k) => `<div class="card"><b>${v}</b><small>${k}</small></div>`;
 const panel = (t, h) => `<section class="panel fade" style="text-align:left"><h2 class="underlined pad">${t}</h2>${h}</section>`;
 let query = '', picked = '', last = '';
+const tierSel = new Set();   /* filtro por tier de la Demonlist (tier base: EXTREME incluye EXTREME+ y EXTREME-) */
 
 function overview() {
-  const list = LEVELS.filter(l => l.name.toLowerCase().includes(query));
+  const list = LEVELS.filter(l => l.name.toLowerCase().includes(query) && (!tierSel.size || tierSel.has(base(l.tier))));
   return list.map(l => `<section class="panel big fade flex mobile-col" style="overflow:hidden">
     <a class="thumb ratio-16-9" ${l.video ? `href="${esc(l.video)}" target="_blank" rel="noopener"` : `href="#/${l.rank}"`} style="position:relative" ${thumbAttrs(l)}></a>
     <div class="flex demon-info" style="align-items:center"><div class="demon-byline">
@@ -91,8 +92,54 @@ function detail(l) {
     <h3>#${l.rank} on the list</h3></div>
     ${l.notes ? `<div class="underlined lvquote"><q>${esc(l.notes)}</q></div>` : ''}${video}
     <div class="underlined lvinfo" id="level-info">${info.map(([k, v]) => `<div class="lvcell"><b>${k}</b><span>${v}</span></div>`).join('')}</div>
-    <div class="flex" style="margin-top:15px"><a class="button blue hover" href="#/">Back to the list</a></div></section>${records(l)}`;
+    <div class="flex" style="margin-top:15px"><a class="button blue hover" href="#/">Back to the list</a></div></section>${records(l)}${history(l)}`;
 }
+
+
+/* ---------- POSITION HISTORY (como en Pointercrate): se calcula sola a partir de data/changelog.js ----------
+   Se repite el changelog desde el principio (del anuncio más antiguo al más nuevo) y se apunta cada vez que un nivel cambia de puesto:
+   porque lo han movido a él, o porque otro nivel se ha añadido / quitado / movido por encima o por debajo de él. */
+let _hist = null;
+function buildHistory() {
+  if (_hist) return _hist;
+  const H = {}, add = (n, r) => (H[norm(n)] ||= []).push(r);
+  const order = CHANGELOG.map((e, i) => [e, i]).sort((a, b) => ((a[0].date || '') + ' ' + (a[0].time || '00:00')).localeCompare((b[0].date || '') + ' ' + (b[0].time || '00:00')) || b[1] - a[1]).map(x => x[0]);   /* mismo día: el que está más abajo en el archivo es el más antiguo */
+  let list = [];
+  const pos = n => list.findIndex(x => norm(x) === norm(n)) + 1;
+  for (const e of order) {
+    const before = Object.fromEntries(list.map((n, i) => [norm(n), i + 1]));
+    const subj = [];   /* niveles a los que el propio anuncio les ha hecho algo */
+    if (e.type === 'added') { list.splice(Math.min(e.to - 1, list.length), 0, e.level); subj.push(e.level); }
+    else if (e.type === 'removed') { const p = pos(e.level); if (p) list.splice(p - 1, 1); }
+    else if (e.type === 'swap') { const a = pos(e.a), b = pos(e.b); if (a && b) { [list[a - 1], list[b - 1]] = [list[b - 1], list[a - 1]]; subj.push(e.a, e.b); } }
+    else { const p = pos(e.level); if (!p) continue; list.splice(p - 1, 1); list.splice(Math.min(e.to - 1, list.length), 0, e.level); subj.push(e.level); }
+    list.forEach((n, i) => {
+      const k = norm(n), now = i + 1, was = before[k], isSubj = subj.some(s => norm(s) === k);
+      if (was === now && !(e.type === 'added' && isSubj)) return;
+      let reason, change = was ? now - was : null;
+      if (e.type === 'added') reason = isSubj ? 'Added to list' : `${clName(e.level)} was added above`;
+      else if (e.type === 'removed') reason = `${clName(e.level)} was removed from the list`;
+      else if (e.type === 'swap') reason = `Swapped with ${clName(norm(n) === norm(e.a) ? e.b : e.a)}`;
+      else if (isSubj) reason = 'Moved';
+      else reason = `${clName(e.level)} was moved ${e.type === 'raised' ? 'up' : 'down'} past this demon`;
+      add(n, {date: e.date, change, pos: now, reason});
+    });
+  }
+  const bad = LEVELS.filter(l => pos(l.name) !== l.rank).map(l => l.name);
+  if (bad.length) console.warn('Position history: el changelog no cuadra con el ranking actual en:', bad.join(', '));
+  return (_hist = H);
+}
+function history(l) {
+  clCompis = false;
+  const rows = buildHistory()[norm(l.name)] || [];
+  const body = rows.map(r => `<tr class="${r.change === null ? 'h-add' : r.change < 0 ? 'h-up' : 'h-down'}"><td>${r.date}</td><td>${r.change === null ? '-' : r.change < 0 ? '&uarr; ' + -r.change : '&darr; ' + r.change}</td><td>${r.pos}</td><td>${r.reason}</td></tr>`).join('');
+  return `<section class="panel fade hist" id="hist"><button type="button" class="hist-head" aria-expanded="false" aria-controls="hist-body"><h2>Position History</h2><i class="fa fa-chevron-down"></i></button>
+    <div class="hist-body" id="hist-body"><div><table id="history-table"><thead><tr><th>Date</th><th>Change</th><th>New Position</th><th>Reason</th></tr></thead><tbody>${body || '<tr><td colspan="4">No history yet.</td></tr>'}</tbody></table></div></div></section>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.hist-head'); if (!b) return;
+  b.setAttribute('aria-expanded', b.closest('.hist').classList.toggle('open'));
+});
 
 /* Records: jugadores que han pasado este nivel (los datos salen de PLAYERS en data/profile.js) */
 function records(l) {
@@ -132,7 +179,14 @@ function compisSide() {
 
 function listSide() {
   return panel('Welcome', `<p>${esc(PROFILE.welcome)}</p><div class="flex"><a class="button blue hover" href="#/stats">Open Abb's stats</a></div>`)
-    + `<section class="panel fade" style="text-align:left"><div class="search"><input type="text" id="q" placeholder="Search level…" value="${esc(query)}"></div></section>`;
+    + `<section class="panel fade" style="text-align:left"><div class="search"><input type="text" id="q" placeholder="Search level…" value="${esc(query)}"></div></section>`
+    + tierFilter();
+}
+function tierFilter() {
+  const n = {}; LEVELS.forEach(l => n[base(l.tier)] = (n[base(l.tier)] || 0) + 1);
+  const chips = TIERS.filter(t => n[t[0]]).map(([k, t, b, x]) => `<button type="button" class="tchip${tierSel.has(k) ? ' on' : ''}" data-ft="${k}" style="--t:${t};--b:${b};--x:${x}">${k}<b>${n[k]}</b></button>`).join('');
+  return `<section class="panel fade" style="text-align:left"><h2 class="tf-title">Filter by tier</h2><div class="tf${tierSel.size ? ' has-sel' : ''}" id="tf">${chips}</div>
+    <button type="button" class="tf-clear" id="tfclr"${tierSel.size ? '' : ' hidden'}>Clear filter</button></section>`;
 }
 
 /* ---------- Página STATS ---------- */
@@ -282,6 +336,12 @@ function render() {
   const names = {stats: "Abb's Stats", rating: 'Rating', viewer: 'Stats Viewer', changelog: 'Changelog', compis: 'Compis list', compischangelog: 'Compis changelog', checklist: 'Checklist'};
   document.title = (page === 'level' ? `#${l.rank} ${l.name}` : page === 'compislevel' ? `#${cl.rank} ${cl.name}` : names[page] || "Abb's Extreme Demonlist") + (page === 'list' ? '' : " · Abb's Demonlist");
   const q = $('#q'); if (q) q.oninput = e => { query = e.target.value.toLowerCase(); if (route.length > 2) location.hash = '#/'; else { $('#main').innerHTML = overview(); watch(); } };
+  const tf = $('#tf'); if (tf) {
+    const apply = () => { if (route.length > 2) { location.hash = '#/'; return; } $('#main').innerHTML = overview(); watch();
+      tf.classList.toggle('has-sel', tierSel.size > 0); tf.querySelectorAll('.tchip').forEach(c => c.classList.toggle('on', tierSel.has(c.dataset.ft))); $('#tfclr').hidden = !tierSel.size; };
+    tf.onclick = e => { const c = e.target.closest('[data-ft]'); if (!c) return; tierSel.has(c.dataset.ft) ? tierSel.delete(c.dataset.ft) : tierSel.add(c.dataset.ft); apply(); };
+    $('#tfclr').onclick = () => { tierSel.clear(); apply(); };
+  }
   const cq = $('#cq'); if (cq) cq.oninput = e => { cquery = e.target.value.toLowerCase(); if (page !== 'compis') location.hash = '#/compis'; else { $('#main').innerHTML = compisOverview(); watch(); } };
   const pq = $('#pq'); if (pq) {
     const upd = () => { $('#plist').innerHTML = playerList(); };
