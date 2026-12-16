@@ -34,7 +34,7 @@ const POINTS_CURVE = 1.1;
 const PLAYERS = [
   {name: "ABB", tag: "KRSH", country: "es"},
   {name: "JustCheesy", tag: "Mikan", country: "es", levels: [
-    "Storming Summit", "Black Blizzard", "RASH", "Betrayal of Fate", "playing possum", "To The Blue Moon",
+    "I NEVER DREAM", "Storming Summit", "Black Blizzard", "RASH", "Betrayal of Fate", "playing possum", "To The Blue Moon",
     "Annihilation Nation", "Zettabyte", "Hidden in the Sand", "troll levle", "Acu"
   ]},
   {name: "EMI", tag: "Mikan",country: "cl", levels: [
@@ -56,7 +56,7 @@ const PLAYERS = [
   ]},
 
   {name: "Sarili", tag: "HOLA", country: "ro", levels: [
-    "Prismatic Haze", "niwa", "Acu"
+    "I NEVER DREAM", "Prismatic Haze", "niwa", "Acu"
   ]},
 
   {name: "Samule", tag: "HOLA", country: "es", levels: [
