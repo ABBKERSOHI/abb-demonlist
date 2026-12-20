@@ -440,3 +440,32 @@ html.theme-compis #history-table th{color:#0e1913}
 .tchip.on{border-color:var(--t)}
 .tf-clear{display:block;margin:12px auto 0;background:none;border:0;color:inherit;opacity:.75;text-decoration:underline;cursor:pointer;font:inherit;font-size:.85em}
 .tf-clear:hover{opacity:1}
+
+/* ---------- Time Machine (Demonlist) ---------- */
+.tm-hint{font-size:.85em;opacity:.8;margin:0 0 10px;text-align:center}
+.tm-row{display:flex;gap:8px;margin:8px 0}
+.tm-row input{flex:1;min-width:0;background:transparent;color:inherit;border:1px solid #6b7690;border-radius:3px;padding:.45em .5em;font:inherit;color-scheme:dark}
+.tm-btn{flex:1;background:var(--color-hover-bg,#2b3550);color:inherit;border:1px solid #6b7690;border-radius:3px;padding:.45em .6em;font:inherit;font-weight:700;cursor:pointer}
+.tm-btn:hover{border-color:#fff}
+.tm-go{flex:2}
+.tm-banner{text-align:center;padding:14px 18px;border:2px solid #a259e6}
+.tm-banner .tm-back{display:inline-block;margin-left:10px;text-decoration:underline}
+.tm-now{opacity:.75;font-size:.9em}
+.tf-clear[hidden]{display:none}
+
+/* ---------- Paneles plegables en móvil / tablet (la lista debe verse enseguida) ---------- */
+.mfold>summary{list-style:none;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:.6em;margin:0}
+.mfold>summary::-webkit-details-marker{display:none}
+.mfold>summary em{font-style:normal;font-size:.62em;font-weight:600;opacity:.85;background:#a259e6;color:#fff;border-radius:3px;padding:.1em .55em}
+.mfold>summary+*{margin-top:12px}
+@media (min-width:1072px){.mfold>summary{pointer-events:none;cursor:default}}
+@media (max-width:1071px){
+  .side-welcome{display:none}
+  body.is-list .right .panel{padding-top:10px;padding-bottom:10px}
+  .side-search.panel{padding-top:8px;padding-bottom:8px}
+  body.is-list .right .search{margin:0}
+  .mfold>summary{justify-content:space-between;font-size:1.05em}
+  .mfold>summary::after{content:"\25BE";opacity:.8;transition:transform .15s}
+  .mfold[open]>summary::after{transform:rotate(180deg)}
+  body.is-list .right{gap:8px}
+}

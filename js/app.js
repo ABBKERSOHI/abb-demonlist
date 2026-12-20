@@ -61,15 +61,59 @@ const panel = (t, h) => `<section class="panel fade" style="text-align:left"><h2
 let query = '', picked = '', last = '';
 const tierSel = new Set();   /* filtro por tier de la Demonlist (tier base: EXTREME incluye EXTREME+ y EXTREME-) */
 
+/* ---------- TIME MACHINE (como en Pointercrate): la Demonlist tal y como estaba en una fecha ----------
+   Se repite el changelog hasta esa fecha: así salen solo los niveles ya completados y en el puesto que tenían entonces.
+   Los puntos se recalculan con la lista de aquel momento. Solo afecta a la página de la Demonlist. */
+const fold = {tf: false, tm: false};   /* en móvil los paneles de filtros van plegados para que la lista se vea enseguida */
+const wide1072 = () => matchMedia('(min-width:1072px)').matches;
+const foldOpen = k => wide1072() || fold[k] ? ' open' : '';
+let tm = null;   /* null = presente; si no, {date:'AAAA-MM-DD', time:'HH:MM' | ''} */
+const tmStamp = e => (e.date || '') + ' ' + (e.time || '00:00');
+function tmNames(cut) {
+  const order = CHANGELOG.map((e, i) => [e, i]).sort((a, b) => tmStamp(a[0]).localeCompare(tmStamp(b[0])) || b[1] - a[1]).map(x => x[0]);
+  const list = [], pos = n => list.findIndex(x => norm(x) === norm(n)) + 1;
+  for (const e of order) {
+    if (tmStamp(e) > cut) break;
+    if (e.type === 'added') list.splice(Math.min(e.to - 1, list.length), 0, e.level);
+    else if (e.type === 'removed') { const p = pos(e.level); if (p) list.splice(p - 1, 1); }
+    else if (e.type === 'swap') { const a = pos(e.a), b = pos(e.b); if (a && b) [list[a - 1], list[b - 1]] = [list[b - 1], list[a - 1]]; }
+    else { const p = pos(e.level); if (!p) continue; list.splice(p - 1, 1); list.splice(Math.min(e.to - 1, list.length), 0, e.level); }
+  }
+  return list;
+}
+function tmList() {
+  const names = tmNames(tm.date + ' ' + (tm.time || '23:59')), n = names.length;
+  return names.map((nm, i) => { const l = LEVELS.find(x => norm(x.name) === norm(nm)); return l ? {...l, rank: i + 1, now: l.rank, points: Math.pow(n - i, CURVE)} : null; }).filter(Boolean);
+}
+const curList = () => tm ? tmList() : LEVELS;
+const tmDates = () => [...new Set(CHANGELOG.filter(e => e.type === 'added').map(e => e.date))].sort();
+const tmToday = () => new Date().toISOString().slice(0, 10);
+function timeMachine() {
+  const ds = tmDates(), v = tm ? tm.date : '';
+  return `<section class="panel fade" style="text-align:left"><details class="mfold" data-fold="tm"${foldOpen('tm')}><summary class="tf-title">Time Machine${tm ? `<em>${date(tm.date)}</em>` : ''}</summary>
+    <p class="tm-hint">See the list as it was on any day, using the date each level was completed.</p>
+    <div class="tm-row"><input type="date" id="tmd" min="${ds[0] || ''}" max="${tmToday()}" value="${v}" aria-label="Date">
+      <input type="time" id="tmt" value="${tm ? tm.time : ''}" aria-label="Time (optional)"></div>
+    <div class="tm-row"><button type="button" class="tm-btn" id="tmprev" title="Previous completion">&larr;</button><button type="button" class="tm-btn tm-go" id="tmgo">Go</button><button type="button" class="tm-btn" id="tmnext" title="Next completion">&rarr;</button></div>
+    <button type="button" class="tf-clear" id="tmnow"${tm ? '' : ' hidden'}>Back to the present</button></details></section>`;
+}
+function tmBanner() {
+  if (!tm) return '';
+  const n = tmNames(tm.date + ' ' + (tm.time || '23:59')).length;
+  return `<section class="panel fade tm-banner"><i class="fa fa-history"></i> <b>Time Machine</b> &mdash; the list as it was on <b>${date(tm.date)}${tm.time ? ' at ' + tm.time : ''}</b> &middot; ${n} level${n === 1 ? '' : 's'}
+    <a class="tm-back" href="#/" id="tmback">Back to the present</a></section>`;
+}
+
 function overview() {
-  const list = LEVELS.filter(l => l.name.toLowerCase().includes(query) && (!tierSel.size || tierSel.has(base(l.tier))));
-  return list.map(l => `<section class="panel big fade flex mobile-col" style="overflow:hidden">
-    <a class="thumb ratio-16-9" ${l.video ? `href="${esc(l.video)}" target="_blank" rel="noopener"` : `href="#/${l.rank}"`} style="position:relative" ${thumbAttrs(l)}></a>
+  const list = curList().filter(l => l.name.toLowerCase().includes(query) && (!tierSel.size || tierSel.has(base(l.tier))));
+  const cur = l => l.now || l.rank;
+  return tmBanner() + (list.map(l => `<section class="panel big fade flex mobile-col" style="overflow:hidden">
+    <a class="thumb ratio-16-9" ${l.video ? `href="${esc(l.video)}" target="_blank" rel="noopener"` : `href="#/${cur(l)}"`} style="position:relative" ${thumbAttrs(l)}></a>
     <div class="flex demon-info" style="align-items:center"><div class="demon-byline">
-      <h2 style="text-align:left;margin-bottom:0"><a href="#/${l.rank}">#${l.rank} &#8211; ${esc(l.name)}</a></h2>
+      <h2 style="text-align:left;margin-bottom:0"><a href="#/${cur(l)}">#${l.rank} &#8211; ${esc(l.name)}</a></h2>
       <h3 style="text-align:left">${tier(l.tier)}</h3>
-      <div class="small-info">Completed ${date(l.date)}<br><b>${num(l.attempts)} attempts</b> &middot; ${pf(l.points)} points</div>
-    </div></div></section>`).join('') || '<section class="panel fade"><p>No levels found.</p></section>';
+      <div class="small-info">Completed ${date(l.date)}<br><b>${num(l.attempts)} attempts</b> &middot; ${pf(l.points)} points${l.now && l.now !== l.rank ? `<br><span class="tm-now">Now #${l.now}</span>` : ''}</div>
+    </div></div></section>`).join('') || '<section class="panel fade"><p>No levels found.</p></section>');
 }
 
 /* Bloque de vídeo de la ficha de un nivel. YouTube no deja incrustar vídeos si la página se abre con doble clic (file://): en ese caso se muestra la miniatura con enlace. */
@@ -178,15 +222,15 @@ function compisSide() {
 }
 
 function listSide() {
-  return panel('Welcome', `<p>${esc(PROFILE.welcome)}</p><div class="flex"><a class="button blue hover" href="#/stats">Open Abb's stats</a></div>`)
-    + `<section class="panel fade" style="text-align:left"><div class="search"><input type="text" id="q" placeholder="Search level…" value="${esc(query)}"></div></section>`
-    + tierFilter();
+  return `<div class="side-welcome">${panel('Welcome', `<p>${esc(PROFILE.welcome)}</p><div class="flex"><a class="button blue hover" href="#/stats">Open Abb's stats</a></div>`)}</div>`
+    + `<section class="panel fade side-search" style="text-align:left"><div class="search"><input type="text" id="q" placeholder="Search level…" value="${esc(query)}"></div></section>`
+    + tierFilter() + timeMachine();
 }
 function tierFilter() {
-  const n = {}; LEVELS.forEach(l => n[base(l.tier)] = (n[base(l.tier)] || 0) + 1);
+  const n = {}; curList().forEach(l => n[base(l.tier)] = (n[base(l.tier)] || 0) + 1);
   const chips = TIERS.filter(t => n[t[0]]).map(([k, t, b, x]) => `<button type="button" class="tchip${tierSel.has(k) ? ' on' : ''}" data-ft="${k}" style="--t:${t};--b:${b};--x:${x}">${k}<b>${n[k]}</b></button>`).join('');
-  return `<section class="panel fade" style="text-align:left"><h2 class="tf-title">Filter by tier</h2><div class="tf${tierSel.size ? ' has-sel' : ''}" id="tf">${chips}</div>
-    <button type="button" class="tf-clear" id="tfclr"${tierSel.size ? '' : ' hidden'}>Clear filter</button></section>`;
+  return `<section class="panel fade" style="text-align:left"><details class="mfold" data-fold="tf"${foldOpen('tf')}><summary class="tf-title">Filter by tier${tierSel.size ? `<em>${tierSel.size} selected</em>` : ''}</summary><div class="tf${tierSel.size ? ' has-sel' : ''}" id="tf">${chips}</div>
+    <button type="button" class="tf-clear" id="tfclr"${tierSel.size ? '' : ' hidden'}>Clear filter</button></details></section>`;
 }
 
 /* ---------- Página STATS ---------- */
@@ -342,6 +386,15 @@ function render() {
     tf.onclick = e => { const c = e.target.closest('[data-ft]'); if (!c) return; tierSel.has(c.dataset.ft) ? tierSel.delete(c.dataset.ft) : tierSel.add(c.dataset.ft); apply(); };
     $('#tfclr').onclick = () => { tierSel.clear(); apply(); };
   }
+  document.querySelectorAll('#side details[data-fold]').forEach(d => d.ontoggle = () => { if (!wide1072()) fold[d.dataset.fold] = d.open; });
+  const tmd = $('#tmd'); if (tmd) {
+    const go = d => { if (!d) return; fold.tm = false; tm = {date: d > tmToday() ? tmToday() : d, time: $('#tmt').value}; if (route.length > 2) location.hash = '#/'; else render(); };
+    const step = dir => { const ds = tmDates(), cur = tm ? tm.date : tmToday(), c = dir < 0 ? ds.filter(x => x < cur).pop() : ds.find(x => x > cur); if (c) { $('#tmt').value = ''; go(c); } };
+    $('#tmgo').onclick = () => go(tmd.value); tmd.onchange = () => go(tmd.value); $('#tmt').onchange = () => tmd.value && go(tmd.value);
+    $('#tmprev').onclick = () => step(-1); $('#tmnext').onclick = () => step(1);
+    $('#tmnow').onclick = () => { tm = null; render(); };
+  }
+  const tmb = $('#tmback'); if (tmb) tmb.onclick = e => { e.preventDefault(); tm = null; render(); };
   const cq = $('#cq'); if (cq) cq.oninput = e => { cquery = e.target.value.toLowerCase(); if (page !== 'compis') location.hash = '#/compis'; else { $('#main').innerHTML = compisOverview(); watch(); } };
   const pq = $('#pq'); if (pq) {
     const upd = () => { $('#plist').innerHTML = playerList(); };
