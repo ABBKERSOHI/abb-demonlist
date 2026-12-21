@@ -64,6 +64,49 @@ const tierSel = new Set();   /* filtro por tier de la Demonlist (tier base: EXTR
 /* ---------- TIME MACHINE (como en Pointercrate): la Demonlist tal y como estaba en una fecha ----------
    Se repite el changelog hasta esa fecha: así salen solo los niveles ya completados y en el puesto que tenían entonces.
    Los puntos se recalculan con la lista de aquel momento. Solo afecta a la página de la Demonlist. */
+/* ---------- ORDEN de la Demonlist: dificultad (por defecto), intentos o fecha de completado ---------- */
+const SORTS = {
+  rank: ['Difficulty', 'Hardest first', 'Easiest first', 'asc'],
+  attempts: ['Attempts', 'Most first', 'Fewest first', 'desc'],
+  date: ['Date', 'Newest first', 'Oldest first', 'desc'],
+  name: ['Name', 'A → Z', 'Z → A', 'asc'],
+  length: ['Length', 'Longest first', 'Shortest first', 'desc'],
+  enjoyment: ['Enjoyment', 'Highest first', 'Lowest first', 'desc'],
+  death: ['Worst death', 'Highest % first', 'Lowest % first', 'desc']
+};   /* [nombre, etiqueta normal, etiqueta inversa, sentido numérico del normal] */
+let sortBy = 'rank', sortDir = 'asc';   /* sortDir 'asc' = el sentido normal de cada criterio (difícil→fácil, más intentos, más reciente...); 'desc' = al revés */
+const sortActive = () => sortBy !== 'rank' || sortDir !== 'asc';
+/* valor de cada criterio; null = sin dato (esos niveles van siempre al final) */
+const SORT_VAL = {
+  rank: l => l.rank,
+  attempts: l => +l.attempts > 0 ? +l.attempts : null,
+  date: l => l.date ? stamp(l) : null,
+  name: l => norm(l.name),
+  length: l => { const m = /^(\d+):(\d{1,2})(?::(\d{1,2}))?$/.exec(String(l.length || '').trim()); return m ? (m[3] !== undefined ? +m[1] * 3600 + +m[2] * 60 + +m[3] : +m[1] * 60 + +m[2]) : null; },
+  enjoyment: l => typeof l.enjoyment === 'number' ? l.enjoyment : null,   /* -999 cuenta como la nota más baja (distraught) */
+  /* "97%" → 97 · "97x2%" / "79%x5" / "97%x17 or so" → % + veces/1e6: a igual %, cuantas más veces moriste ahí, más arriba · "X" = sin dato */
+  death: l => { const t = String(l.worstDeath || ''), m = /\d+(?:\.\d+)?/.exec(t); if (!m) return null; const c = /x\s*(\d+)/i.exec(t); return +m[0] + Math.min(c ? +c[1] : 1, 999999) / 1e6; }
+};
+/* Fechas iguales (mismo día y hora): se desempata con el orden del changelog, igual que hace el Position History
+   (en el mismo día, el anuncio que está más arriba en data/changelog.js es el más reciente). */
+let _addIdx = null;
+const addIdx = l => { if (!_addIdx) { _addIdx = {}; CHANGELOG.forEach((e, i) => { if (e.type === 'added' && !(norm(e.level) in _addIdx)) _addIdx[norm(e.level)] = i; }); } return _addIdx[norm(l.name)] ?? 1e9; };
+function sortList(list) {
+  if (!sortActive()) return list;
+  const f = SORT_VAL[sortBy], nat = SORTS[sortBy][3] === 'asc' ? 1 : -1, dir = sortDir === 'asc' ? nat : -nat, nrm = sortDir === 'asc' ? 1 : -1;
+  return [...list].sort((a, b) => {
+    const x = f(a), y = f(b); if ((x === null) !== (y === null)) return x === null ? 1 : -1; if (x === null) return a.rank - b.rank;
+    const c = (x < y ? -1 : x > y ? 1 : 0) * dir; if (c) return c;
+    if (sortBy === 'date') { const d = (addIdx(a) - addIdx(b)) * nrm; if (d) return d; }
+    return a.rank - b.rank;
+  });
+}
+function sortPanel() {
+  const label = sortDir === 'asc' ? SORTS[sortBy][1] : SORTS[sortBy][2];
+  return `<section class="panel fade" style="text-align:left"><h2 class="tf-title">Sort by</h2>
+    <select class="so-sel" id="sosel" aria-label="Sort by">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}"${sortBy === k ? ' selected' : ''}>${v[0]}</option>`).join('')}</select>
+    <button type="button" class="so-dir" id="sodir"><i class="fa fa-sort"></i> <span id="sodirl">${label}</span> <small>(tap to reverse)</small></button></section>`;
+}
 const fold = {tf: false, tm: false};   /* en móvil los paneles de filtros van plegados para que la lista se vea enseguida */
 const wide1072 = () => matchMedia('(min-width:1072px)').matches;
 const foldOpen = k => wide1072() || fold[k] ? ' open' : '';
@@ -104,16 +147,50 @@ function tmBanner() {
     <a class="tm-back" href="#/" id="tmback">Back to the present</a></section>`;
 }
 
-function overview() {
-  const list = curList().filter(l => l.name.toLowerCase().includes(query) && (!tierSel.size || tierSel.has(base(l.tier))));
-  const cur = l => l.now || l.rank;
-  return tmBanner() + (list.map(l => `<section class="panel big fade flex mobile-col" style="overflow:hidden">
-    <a class="thumb ratio-16-9" ${l.video ? `href="${esc(l.video)}" target="_blank" rel="noopener"` : `href="#/${cur(l)}"`} style="position:relative" ${thumbAttrs(l)}></a>
+/* ---------- VISTAS de la Demonlist: tarjetas (por defecto), compacta y cuadrícula; y agrupar por tier ---------- */
+const VIEWS = {cards: 'Cards', compact: 'Compact', grid: 'Grid'};
+let viewMode = 'cards', groupTier = false;
+/* dato del criterio de orden que se resalta en cada nivel (null = no hay nada que resaltar) */
+function sortMetric(l) {
+  switch (sortBy) {
+    case 'attempts': return ['Attempts', num(l.attempts)];
+    case 'date': return ['Date', date(l.date)];
+    case 'length': return ['Length', esc(l.length) || '—'];
+    case 'enjoyment': return ['Enjoyment', typeof l.enjoyment === 'number' ? (l.enjoyment <= -999 ? '-999' : l.enjoyment) + '/10' : '—'];
+    case 'death': return ['Worst death', esc(l.worstDeath) || '—'];
+    default: return null;
+  }
+}
+const metricChip = l => { const m = sortMetric(l); return m ? `<div class="sk"><span>${m[0]}</span><b>${m[1]}</b></div>` : ''; };
+function levelCard(l) {
+  const cur = l.now || l.rank;
+  return `<section class="panel big fade flex mobile-col" style="overflow:hidden">
+    <a class="thumb ratio-16-9" ${l.video ? `href="${esc(l.video)}" target="_blank" rel="noopener"` : `href="#/${cur}"`} style="position:relative" ${thumbAttrs(l)}></a>
     <div class="flex demon-info" style="align-items:center"><div class="demon-byline">
-      <h2 style="text-align:left;margin-bottom:0"><a href="#/${cur(l)}">#${l.rank} &#8211; ${esc(l.name)}</a></h2>
-      <h3 style="text-align:left">${tier(l.tier)}</h3>
+      <h2 style="text-align:left;margin-bottom:0"><a href="#/${cur}">#${l.rank} &#8211; ${esc(l.name)}</a></h2>
+      <h3 style="text-align:left">${tier(l.tier)}</h3>${metricChip(l)}
       <div class="small-info">Completed ${date(l.date)}<br><b>${num(l.attempts)} attempts</b> &middot; ${pf(l.points)} points${l.now && l.now !== l.rank ? `<br><span class="tm-now">Now #${l.now}</span>` : ''}</div>
-    </div></div></section>`).join('') || '<section class="panel fade"><p>No levels found.</p></section>');
+    </div></div></section>`;
+}
+function levelRow(l) {
+  const m = sortMetric(l);
+  return `<a class="lv-row panel fade" href="#/${l.now || l.rank}"><b class="lv-rk">#${l.rank}</b><span class="lv-nm">${esc(l.name)}</span>${tier(l.tier)}<span class="lv-mt">${m ? `<small>${m[0]}</small>${m[1]}` : `${pf(l.points)} pts`}</span></a>`;
+}
+function levelCell(l) {
+  const m = sortMetric(l), cur = l.now || l.rank;
+  return `<a class="lv-cell panel fade" href="#/${cur}"><span class="thumb ratio-16-9" ${thumbAttrs(l)}></span><span class="lv-cap"><b>#${l.rank} ${esc(l.name)}</b>${tier(l.tier)}${m ? `<span class="lv-mt"><small>${m[0]}</small>${m[1]}</span>` : ''}</span></a>`;
+}
+function overview() {
+  const list = sortList(curList().filter(l => l.name.toLowerCase().includes(query) && (!tierSel.size || tierSel.has(base(l.tier)))));
+  const one = viewMode === 'compact' ? levelRow : viewMode === 'grid' ? levelCell : levelCard;
+  const gc = groupTier ? ' is-grouped' : '', wrap = h => viewMode === 'compact' ? `<div class="lv-compact${gc}">${h}</div>` : viewMode === 'grid' ? `<div class="lv-grid${gc}">${h}</div>` : h;
+  let body;
+  if (!list.length) body = '<section class="panel fade"><p>No levels found.</p></section>';
+  else if (groupTier) {
+    const order = TIERS.map(t => t[0]); if (sortBy === 'rank' && sortDir === 'desc') order.reverse();
+    body = order.map(t => { const g = list.filter(l => base(l.tier) === t); return g.length ? `<h2 class="grp-h">${tier(t)}<small>${g.length} level${g.length > 1 ? 's' : ''}</small></h2>${wrap(g.map(one).join(''))}` : ''; }).join('');
+  } else body = wrap(list.map(one).join(''));
+  return tmBanner() + activeBar() + body;
 }
 
 /* Bloque de vídeo de la ficha de un nivel. YouTube no deja incrustar vídeos si la página se abre con doble clic (file://): en ese caso se muestra la miniatura con enlace. */
@@ -221,10 +298,36 @@ function compisSide() {
     + `<section class="panel fade" style="text-align:left"><div class="search"><input type="text" id="cq" placeholder="Search level…" value="${esc(cquery)}"></div></section>`;
 }
 
+
+let sheetOpen = false;
+const activeCount = () => tierSel.size + (sortActive() ? 1 : 0) + (tm ? 1 : 0) + (query ? 1 : 0) + (viewMode !== 'cards' ? 1 : 0) + (groupTier ? 1 : 0);
+function activeBar() {
+  if (wide1072() || !(tierSel.size || sortActive() || query || viewMode !== 'cards' || groupTier)) return '';
+  const parts = [];
+  if (query) parts.push(`“${esc(query)}”`);
+  if (tierSel.size) parts.push(`${tierSel.size} tier${tierSel.size > 1 ? 's' : ''}`);
+  if (sortActive()) parts.push(`${SORTS[sortBy][0]}: ${sortDir === 'asc' ? SORTS[sortBy][1] : SORTS[sortBy][2]}`);
+  if (viewMode !== 'cards') parts.push(VIEWS[viewMode] + ' view');
+  if (groupTier) parts.push('Grouped by tier');
+  return `<section class="panel fade active-bar"><span>${parts.join(' &middot; ')}</span><button type="button" id="abclr">Reset</button></section>`;
+}
+const searchPanel = () => `<section class="panel fade side-search" style="text-align:left"><div class="search"><input type="text" id="q" placeholder="Search level…" value="${esc(query)}"></div></section>`;
+function viewPanel() {
+  return `<section class="panel fade" style="text-align:left"><h2 class="tf-title">View</h2>
+    <div class="so" id="vw">${Object.entries(VIEWS).map(([k, v]) => `<button type="button" class="sochip${viewMode === k ? ' on' : ''}" data-view="${k}">${v}</button>`).join('')}</div>
+    <label class="grp-sw"><input type="checkbox" id="grp"${groupTier ? ' checked' : ''}><span>Group by tier</span></label></section>`;
+}
+const controls = () => searchPanel() + sortPanel() + viewPanel() + tierFilter() + timeMachine();
+function fabHtml() {
+  const n = activeCount();
+  return `<button type="button" class="fab" id="fab" aria-label="Search, filter and sort" aria-expanded="${sheetOpen}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>${n ? `<span class="fab-n">${n}</span>` : ''}</button>
+  <div class="sheet${sheetOpen ? ' open' : ''}" id="sheet"><div class="sheet-back" id="sheetback"></div>
+    <div class="sheet-box" role="dialog" aria-label="Search, filter and sort"><div class="sheet-head"><b>Search, sort &amp; filter</b><button type="button" id="sheetx" aria-label="Close">&times;</button></div><div class="sheet-body">${controls()}</div></div></div>`;
+}
+function resetControls() { query = ''; tierSel.clear(); sortBy = 'rank'; sortDir = 'asc'; viewMode = 'cards'; groupTier = false; }
 function listSide() {
-  return `<div class="side-welcome">${panel('Welcome', `<p>${esc(PROFILE.welcome)}</p><div class="flex"><a class="button blue hover" href="#/stats">Open Abb's stats</a></div>`)}</div>`
-    + `<section class="panel fade side-search" style="text-align:left"><div class="search"><input type="text" id="q" placeholder="Search level…" value="${esc(query)}"></div></section>`
-    + tierFilter() + timeMachine();
+  if (!wide1072()) return '';
+  return `<div class="side-welcome">${panel('Welcome', `<p>${esc(PROFILE.welcome)}</p><div class="flex"><a class="button blue hover" href="#/stats">Open Abb's stats</a></div>`)}</div>` + controls();
 }
 function tierFilter() {
   const n = {}; curList().forEach(l => n[base(l.tier)] = (n[base(l.tier)] || 0) + 1);
@@ -372,6 +475,8 @@ function render() {
   document.documentElement.classList.toggle('theme-compis', isCompis);   /* tema verde de la Compis list */
   $('#main').innerHTML = page === 'compis' ? compisOverview() : page === 'compislevel' ? compisDetail(cl) : page === 'stats' ? statsPage(s) : page === 'rating' ? ratingPage() : page === 'viewer' ? statsView() : page === 'changelog' ? changelogPage() : page === 'compischangelog' ? changelogPage(true) : page === 'checklist' ? checklistPage() : l ? detail(l) : overview();
   $('#side').innerHTML = wide ? '' : isCompis ? compisSide() : listSide();
+  const fw = $('#fabwrap') || document.body.appendChild(Object.assign(document.createElement('div'), {id: 'fabwrap'}));
+  fw.innerHTML = page === 'list' && !wide1072() ? fabHtml() : '';
   watch();
   document.querySelectorAll('nav [data-r]').forEach(a => a.classList.toggle('active', a.dataset.r === (page === 'level' ? 'list' : page === 'compislevel' ? 'compis' : page)));
   /* barra con scroll horizontal: se centra el apartado activo */
@@ -382,17 +487,31 @@ function render() {
   const q = $('#q'); if (q) q.oninput = e => { query = e.target.value.toLowerCase(); if (route.length > 2) location.hash = '#/'; else { $('#main').innerHTML = overview(); watch(); } };
   const tf = $('#tf'); if (tf) {
     const apply = () => { if (route.length > 2) { location.hash = '#/'; return; } $('#main').innerHTML = overview(); watch();
+      { const bn = $('.fab-n'); if (bn) bn.textContent = activeCount(); }
       tf.classList.toggle('has-sel', tierSel.size > 0); tf.querySelectorAll('.tchip').forEach(c => c.classList.toggle('on', tierSel.has(c.dataset.ft))); $('#tfclr').hidden = !tierSel.size; };
     tf.onclick = e => { const c = e.target.closest('[data-ft]'); if (!c) return; tierSel.has(c.dataset.ft) ? tierSel.delete(c.dataset.ft) : tierSel.add(c.dataset.ft); apply(); };
     $('#tfclr').onclick = () => { tierSel.clear(); apply(); };
   }
   document.querySelectorAll('#side details[data-fold]').forEach(d => d.ontoggle = () => { if (!wide1072()) fold[d.dataset.fold] = d.open; });
+  const fab = $('#fab'); if (fab) {
+    const setSheet = v => { sheetOpen = v; $('#sheet').classList.toggle('open', v); fab.setAttribute('aria-expanded', v); };
+    fab.onclick = () => setSheet(!sheetOpen); $('#sheetback').onclick = $('#sheetx').onclick = () => setSheet(false);
+  }
+  const sosel = $('#sosel'); if (sosel) {
+    sosel.onchange = () => { sortBy = sosel.value; sortDir = 'asc'; if (route.length > 2) { location.hash = '#/'; return; } render(); };
+    $('#sodir').onclick = () => { sortDir = sortDir === 'asc' ? 'desc' : 'asc'; if (route.length > 2) { location.hash = '#/'; return; } render(); };
+  }
+  const vw = $('#vw'); if (vw) {
+    vw.onclick = e => { const c = e.target.closest('[data-view]'); if (!c) return; viewMode = c.dataset.view; if (route.length > 2) { location.hash = '#/'; return; } render(); };
+    $('#grp').onchange = e => { groupTier = e.target.checked; if (route.length > 2) { location.hash = '#/'; return; } render(); };
+  }
+  const abc = $('#abclr'); if (abc) abc.onclick = () => { resetControls(); render(); };
   const tmd = $('#tmd'); if (tmd) {
-    const go = d => { if (!d) return; fold.tm = false; tm = {date: d > tmToday() ? tmToday() : d, time: $('#tmt').value}; if (route.length > 2) location.hash = '#/'; else render(); };
+    const go = d => { if (!d) return; fold.tm = false; sheetOpen = false; tm = {date: d > tmToday() ? tmToday() : d, time: $('#tmt').value}; if (route.length > 2) location.hash = '#/'; else render(); };
     const step = dir => { const ds = tmDates(), cur = tm ? tm.date : tmToday(), c = dir < 0 ? ds.filter(x => x < cur).pop() : ds.find(x => x > cur); if (c) { $('#tmt').value = ''; go(c); } };
     $('#tmgo').onclick = () => go(tmd.value); tmd.onchange = () => go(tmd.value); $('#tmt').onchange = () => tmd.value && go(tmd.value);
     $('#tmprev').onclick = () => step(-1); $('#tmnext').onclick = () => step(1);
-    $('#tmnow').onclick = () => { tm = null; render(); };
+    $('#tmnow').onclick = () => { tm = null; sheetOpen = false; render(); };
   }
   const tmb = $('#tmback'); if (tmb) tmb.onclick = e => { e.preventDefault(); tm = null; render(); };
   const cq = $('#cq'); if (cq) cq.oninput = e => { cquery = e.target.value.toLowerCase(); if (page !== 'compis') location.hash = '#/compis'; else { $('#main').innerHTML = compisOverview(); watch(); } };
@@ -405,4 +524,6 @@ function render() {
   if (route !== last) { scrollTo(0, 0); last = route; }
 }
 window.onhashchange = render;
+matchMedia('(min-width:1072px)').addEventListener('change', render);
+addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) { sheetOpen = false; const sh = $('#sheet'); if (sh) sh.classList.remove('open'); } });
 render();
