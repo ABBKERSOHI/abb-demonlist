@@ -42,8 +42,9 @@ const PLAYERS = [
     "Black blizzard", "chroma ii", "blade of justice", "Bloodbath", "moment", "untitled", "aftermath", "Cataclysm", "niwa", "troll levle", "acu", "red world"
   ]},
   {name: "Zesorque", tag: "HOLA", country: "es", levels: [
-    "Prismatic Haze", "arctic lights", "Sonic wave", "Delta Interface", "Bausha vortex", "chroma ii", "betrayal of fate", "Bloodbath", "sigma interface","aftermath",
-   "Cataclysm", "nowdead", "red world rebirth", "niwa", "acu", "redworld"
+    "Volume", "Cat Planet", "Prismatic Haze", "arctic lights", "Sonic wave", "Delta Interface", "Bausha vortex", "chroma ii",
+    "betrayal of fate", "Bloodbath", "sigma interface", "aftermath", "Cataclysm", "nowdead", "red world rebirth", "niwa",
+    "acu", "redworld"
   ]},
   {name: "Neutrark", tag: "HOLA", country: "es", levels: [
     "Prismatic Haze", "arctic lights", "wasureta", "chroma ii", "milo", "infinite inversion", "gravity", "moment", "untitled",
