@@ -528,3 +528,8 @@ html.theme-compis #history-table th{color:#0e1913}
 .lv-cell.panel .thumb{border-radius:0}
 .lv-cell .lv-cap{padding:10px 12px 12px}
 @media (max-width:600px){.lv-cell.panel{padding:0}.lv-cell .lv-cap{padding:8px 8px 10px}}
+/* El hueco bajo el menú se ajusta a la altura real de la barra (en móvil el título se oculta y la barra mide solo 45px) */
+@media (max-width:900px){.content{padding-top:75px}}
+@media (max-width:700px){.content{padding-top:45px}}
+@media (max-width:900px){body.wide .content{padding-top:91px}}
+@media (max-width:700px){body.wide .content{padding-top:61px}}
