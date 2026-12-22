@@ -67,9 +67,9 @@ q{font-style:italic}
 .sv-search input{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;outline:0}
 .sv-search i{opacity:.75}#pclr{cursor:pointer}
 #plist{list-style:none;margin:0;padding:6px;border:1px solid #555;border-radius:3px;max-height:640px;overflow:auto}
-#plist li{display:flex;align-items:center;gap:6px;padding:7px 6px;cursor:pointer;font-size:.95em;border-radius:3px}
-#plist li:hover,#plist li.on{background:rgba(120,160,255,.18)}
-#plist li b{font-weight:800}#plist li i{font-size:.8em;opacity:.7;margin-left:4px}
+#plist li,.sv-owner li{display:flex;align-items:center;gap:6px;padding:7px 6px;cursor:pointer;font-size:.95em;border-radius:3px}
+#plist li:hover,#plist li.on,.sv-owner li:hover,.sv-owner li.on{background:rgba(120,160,255,.18)}
+#plist li b,.sv-owner li b{font-weight:800}#plist li i,.sv-owner li i{font-size:.8em;opacity:.7;margin-left:4px}
 .flag{height:16px;width:auto;border-radius:2px;vertical-align:middle}
 .sv-head{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px}
 .sv-head h1{margin:0;font-size:2em}.sv-head .flag{height:26px}
@@ -143,7 +143,7 @@ q{color:#c4cbda}
 .hl li b{color:var(--accent)}
 .sv-search{border-color:#6b7690}
 #plist{border-color:#4a556e}
-#plist li:hover,#plist li.on{background:rgba(170,66,245,.22)}
+#plist li:hover,#plist li.on,.sv-owner li:hover,.sv-owner li.on{background:rgba(170,66,245,.22)}
 .sv-done a:hover,.panel h2 a:hover,.nav-item:hover{color:#d9a8ff}
 .sv-grid span{opacity:.9}
 .mini{border-bottom-color:var(--color-border)}
@@ -488,7 +488,7 @@ html.theme-compis #history-table th{color:#0e1913}
   .sheet{position:fixed;inset:0;z-index:59;display:none}
   .sheet.open{display:block}
   .sheet-back{position:absolute;inset:0;background:rgba(0,0,0,.5)}
-  .sheet-box{box-sizing:border-box;position:absolute;left:12px;bottom:88px;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);overflow:auto;background:#161b29;border:1px solid #6b7690;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.6);padding:12px}
+  .sheet-box{box-sizing:border-box;position:absolute;left:12px;bottom:88px;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 160px);max-height:calc(100dvh - 88px - 72px - env(safe-area-inset-top,0px));overflow:auto;background:#161b29;border:1px solid #6b7690;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.6);padding:12px}
   .sheet-head{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 10px;font-size:1.05em}
   .sheet-head button{background:none;border:0;color:inherit;font-size:28px;line-height:1;cursor:pointer;padding:0 6px}
   .sheet-body .panel{margin:0 0 10px;padding:12px;width:100%;max-width:none;min-width:0;box-sizing:border-box}
@@ -533,3 +533,81 @@ html.theme-compis #history-table th{color:#0e1913}
 @media (max-width:700px){.content{padding-top:45px}}
 @media (max-width:900px){body.wide .content{padding-top:91px}}
 @media (max-width:700px){body.wide .content{padding-top:61px}}
+
+/* Stats Viewer: Abb (#0) en su propio recuadro, con el mismo formato que el resto, justo encima de la lista */
+#pown:not(:empty){margin-bottom:10px}
+.sv-owner{list-style:none;margin:0;padding:0;border:2px solid #a259e6;border-radius:3px;background:rgba(162,89,230,.12)}
+
+/* ---------- Botón de modo claro/oscuro (barra superior en escritorio; en móvil va en el botón de menú) ---------- */
+.mode-btn{background:none;border:0;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;font:inherit}
+.mode-btn svg{display:block}
+header nav .nav-group-mode{flex:none;margin-left:0}
+@media (max-width:1071px){header nav .nav-group-mode{display:none}}
+.mode-seg{display:flex;gap:8px;margin-top:12px}
+.mode-seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:.6em .5em;background:var(--color-bg);color:inherit;border:2px solid #6b7690;border-radius:3px;font:inherit;font-weight:700;cursor:pointer}
+.mode-seg button.on{border-color:#a259e6;background:rgba(162,89,230,.22)}
+
+/* ---------- Timeline de ABB ---------- */
+.tl-year{border-top:1px solid var(--color-border);padding:6px 0}
+.tl-year>summary{display:flex;justify-content:space-between;align-items:baseline;cursor:pointer;list-style:none;padding:8px 4px;font-size:1.1em}
+.tl-year>summary::-webkit-details-marker{display:none}
+.tl-year>summary b{font-size:1.2em}.tl-year>summary span{font-size:.8em;opacity:.7}
+.tl{list-style:none;margin:4px 0 8px 10px;padding:0 0 0 18px;border-left:3px solid #a259e6}
+.tl li{position:relative;display:flex;align-items:center;gap:12px;padding:7px 0;flex-wrap:wrap}
+.tl li::before{content:"";position:absolute;left:-26px;top:50%;width:11px;height:11px;margin-top:-5px;border-radius:50%;background:var(--color-bg);border:3px solid #a259e6;box-sizing:border-box}
+.tl time{min-width:4.5em;font-size:.8em;opacity:.7;font-weight:700;text-transform:uppercase}
+.tl a{display:flex;align-items:baseline;gap:8px;flex:1;min-width:0;text-decoration:none;color:inherit}
+.tl a b{overflow:hidden;text-overflow:ellipsis}.tl a:hover b{color:var(--color-pc-button-bg)}
+.tl a small{opacity:.6}.tl .tier{font-size:.65em}
+
+/* ---------- Packs ---------- */
+.pack-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.pack-head h2{margin:0}
+.pack-meta{font-size:.85em;opacity:.75;font-weight:700}
+.pack-desc{opacity:.8;margin:6px 0 10px}
+.pack-lv{list-style:none;margin:10px 0;padding:0}
+.pack-lv a{display:flex;align-items:center;gap:12px;padding:9px 6px;border-top:1px solid var(--color-border);text-decoration:none;color:inherit}
+.pack-lv a:hover em{color:var(--color-pc-button-bg)}
+.pack-lv b{min-width:2.6em;opacity:.8}.pack-lv em{font-style:normal;flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.pack-lv .tier{font-size:.7em}.pack-lv i{font-style:normal;font-size:.85em;opacity:.7;min-width:4.5em;text-align:right}
+.pack-bar{height:8px;background:rgba(128,128,128,.25);border-radius:4px;overflow:hidden}.pack-bar span{display:block;height:100%;background:var(--color-pc-button-bg)}
+.pack-note{font-size:.85em;opacity:.75;margin:6px 0 0}
+
+/* =====================================================================
+   MODO CLARO (html[data-mode="light"]). El modo oscuro es el de por defecto.
+   ===================================================================== */
+html[data-mode="light"]{
+  --page-bg:#eceff6; --color-bg:#ffffff; --color-text:#2a3042; --color-text-accent:#0f1320;
+  --color-border:#d3d9e6; --color-border-broken:#a9b2c6; --color-link:#7a26c2; --color-link-dark:#7a26c2;
+  --color-unobstrusive-button-bg-hover:#e9edf6; --color-unobstrusive-button-bg-click:#dce2f0;
+  --color-unobstrusive-button-text-click:#000; color-scheme:light;
+}
+html[data-mode="light"].theme-compis{
+  --page-bg:#e8f3ec; --color-bg:#ffffff; --color-text:#22352b; --color-border:#bcd6c6; --color-border-broken:#8fb19d;
+  --color-link:#1f7a48; --color-link-dark:#1f7a48;
+  --color-unobstrusive-button-bg-hover:#e3f1e8; --color-unobstrusive-button-bg-click:#d2e8db;
+}
+html[data-mode="light"] .fade{border-color:#d3d9e6;box-shadow:0 2px 12px rgba(30,40,70,.08)}
+html[data-mode="light"] q{color:#4a5368}
+html[data-mode="light"] .search,html[data-mode="light"] .sv-search{border-color:#a9b2c6}
+html[data-mode="light"] ::placeholder{color:#7a8398}
+html[data-mode="light"] .card,html[data-mode="light"] .player,html[data-mode="light"] .rate-stats div,html[data-mode="light"] .cl-more p{background:#eef1f8}
+html[data-mode="light"] .rate-stats .final{background:rgba(170,66,245,.14)}
+html[data-mode="light"] #plist,html[data-mode="light"] .sv-owner,html[data-mode="light"] .sv-search{border-color:#b6bfd2}
+html[data-mode="light"] .sv-owner{border-color:#a259e6;background:rgba(162,89,230,.1)}
+html[data-mode="light"] .sv-done a:hover,html[data-mode="light"] .panel h2 a:hover,html[data-mode="light"] .nav-item:hover{color:#7a26c2}
+html[data-mode="light"] .thumb{background-color:#cfd5e3}
+html[data-mode="light"] .cl-sep{background:#c4ccdd}
+html[data-mode="light"] .cl-toggle{border-color:#b6bfd2}
+html[data-mode="light"] .cl-av{box-shadow:0 0 0 2px #d3d9e6}
+html[data-mode="light"] .rec-list li:nth-child(odd){background:rgba(0,0,0,.04)}
+html[data-mode="light"] .rec-list li:nth-child(even){background:rgba(0,0,0,.015)}
+html[data-mode="light"] footer{background:#dfe4ef;color:#3a4256;box-shadow:0 -1px 10px 6px #dfe4ef}
+html[data-mode="light"].theme-compis footer{background:#d9ebe0;box-shadow:0 -1px 10px 6px #d9ebe0}
+html[data-mode="light"] .sheet-box{background:#fff;border-color:#a9b2c6;box-shadow:0 12px 40px rgba(30,40,70,.3)}
+html[data-mode="light"] .sheet-back{background:rgba(20,25,40,.35)}
+html[data-mode="light"] .so-sel{color-scheme:light;border-color:#a9b2c6}
+html[data-mode="light"] .active-bar button,html[data-mode="light"] .mode-seg button{border-color:#a9b2c6}
+html[data-mode="light"] .mode-seg button.on{border-color:#a259e6}
+html[data-mode="light"] .tl li::before{background:#fff}
+html[data-mode="light"] .chandy{filter:brightness(.8)}
+@media (min-width:1251px) and (max-width:1399px){header nav .nav-icon{font-size:13px}header nav .nav-item{font-size:11px;padding-left:6px;padding-right:6px}}

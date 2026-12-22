@@ -64,4 +64,10 @@ const PLAYERS = [
     "Storming Summit", "Wasureta", "RASH", "Bloodbath", "gravity", "moment", "Untitled", "Sigma Interface", "nowdead",
     "Napalm", "Cataclysm", "niwa", "Acu", "rauchkammer"
   ]},
+  {name: "DeividG", tag: "HOLA", country: "es", levels: [
+    "Arctic Lights", "Wasureta", "Erebus", "Delta Interface", "Quantum Processing", "Black Blizzard", "Bausha Vortex",
+    "Blade of Justice", "Bloodbath", "Prismatic Haze", "Sigma Interface", "aftermath", "Cat Planet", "Annihilation Nation",
+    "Heartbeat", "nowdead", "Red World Rebirth", "UltraSans", "Cataclysm", "Misty Mountains", "niwa", "troll levle", "Acu",
+    "the super hotdog", "Red World", "rauchkammer"
+  ]},
 ];

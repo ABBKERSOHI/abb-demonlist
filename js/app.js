@@ -207,6 +207,7 @@ function detail(l) {
   const info = [['Tier', tier(l.tier)], ['Points', pf(l.points)], ['Length', esc(l.length)], ['Completed', date(l.date)],
     ['Attempts', num(l.attempts)], ['Worst death', esc(l.worstDeath)], ['Enjoyment', esc(l.enjoyment) + (typeof l.enjoyment === 'number' ? '/10' : '')], ['Luck', esc(l.luck)],
     ['Recommended?', esc(l.recommend)], ['Level type', esc(l.type)], ['Balance', esc(l.balance)]];
+  { const pk = packsOf(l); if (pk.length) info.push([pk.length > 1 ? 'Packs' : 'Pack', pk.map(x => `<a href="#/packs">${esc(x.name)}</a>`).join(', ')]); }
   const video = videoBlock(l);
   return `<section class="panel fade"><div class="underlined lvhead"><h1 class="lvtitle">
     <span class="arr">${prev ? `<a href="#/${prev.rank}"><i class="fa fa-chevron-left"></i></a>` : ''}</span><span class="nm">${esc(l.name)}</span><span class="arr">${next ? `<a href="#/${next.rank}"><i class="fa fa-chevron-right"></i></a>` : ''}</span></h1>
@@ -318,11 +319,56 @@ function viewPanel() {
     <label class="grp-sw"><input type="checkbox" id="grp"${groupTier ? ' checked' : ''}><span>Group by tier</span></label></section>`;
 }
 const controls = () => searchPanel() + sortPanel() + viewPanel() + tierFilter() + timeMachine();
-function fabHtml() {
-  const n = activeCount();
-  return `<button type="button" class="fab" id="fab" aria-label="Search, filter and sort" aria-expanded="${sheetOpen}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>${n ? `<span class="fab-n">${n}</span>` : ''}</button>
+/* ---------- Modo claro / oscuro (se recuerda en este navegador) ---------- */
+const getMode = () => document.documentElement.getAttribute('data-mode') === 'light' ? 'light' : 'dark';
+function setMode(m) {
+  if (m === 'light') document.documentElement.setAttribute('data-mode', 'light'); else document.documentElement.removeAttribute('data-mode');
+  try { localStorage.setItem('abb-mode', m); } catch (e) {}
+  paintMode();
+}
+const SUN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+function paintMode() {
+  const m = getMode(), b = document.getElementById('modebtn');
+  if (b) { b.innerHTML = m === 'light' ? MOON : SUN; b.title = m === 'light' ? 'Switch to dark mode' : 'Switch to light mode'; }
+  document.querySelectorAll('[data-mode-set]').forEach(x => x.classList.toggle('on', x.dataset.modeSet === m));
+}
+const modePanel = () => `<section class="panel fade" style="text-align:left"><h2 class="tf-title">Appearance</h2><div class="mode-seg" role="group" aria-label="Colour mode"><button type="button" data-mode-set="dark">${MOON} Dark</button><button type="button" data-mode-set="light">${SUN} Light</button></div></section>`;
+document.addEventListener('click', e => {
+  const ms = e.target.closest('[data-mode-set]'); if (ms) return setMode(ms.dataset.modeSet);
+  if (e.target.closest('#modebtn')) setMode(getMode() === 'light' ? 'dark' : 'light');
+});
+
+/* ---------- Packs ---------- */
+const packLevels = pk => pk.levels.map(find).filter(Boolean).sort((a, b) => a.rank - b.rank);
+const packsOf = l => (typeof PACKS === 'undefined' ? [] : PACKS).filter(pk => pk.levels.some(n => norm(n) === norm(l.name)));
+function packsPage() {
+  const list = typeof PACKS === 'undefined' ? [] : PACKS;
+  const cards = list.map(pk => {
+    const ls = packLevels(pk), pts = ls.reduce((t, l) => t + l.points, 0), hardest = ls[0];
+    return `<section class="panel fade pack" style="text-align:left"><div class="pack-head"><h2>${esc(pk.name)}</h2><span class="pack-meta">${ls.length} ${ls.length === 1 ? 'level' : 'levels'} &middot; ${pf(pts)} pts</span></div>
+      ${pk.description ? `<p class="pack-desc">${esc(pk.description)}</p>` : ''}
+      <ul class="pack-lv">${ls.map(l => `<li><a href="#/${l.rank}"><b>#${l.rank}</b><em>${esc(l.name)}</em>${tier(l.tier)}<i>${pf(l.points)}</i></a></li>`).join('')}</ul>
+      <div class="pack-bar" title="Beaten ${ls.length}/${pk.levels.length}"><span style="width:${pk.levels.length ? Math.round(ls.length / pk.levels.length * 100) : 0}%"></span></div>
+      <p class="pack-note">Beaten ${ls.length}/${pk.levels.length}${hardest ? ` &middot; hardest: <a href="#/${hardest.rank}">${esc(hardest.name)}</a>` : ''}</p></section>`;
+  }).join('');
+  return `<section class="panel fade"><h1 class="sv-top" style="margin-bottom:6px">Packs</h1><p class="rate-note">Groups of levels that share something. Their points and positions update with the list.</p></section>${cards || '<section class="panel fade"><p>No packs yet.</p></section>'}`;
+}
+
+/* ---------- Línea temporal de ABB (sale sola de las fechas de los niveles) ---------- */
+function timelinePanel(s) {
+  const by = {};
+  s.latest.forEach(l => (by[l.date.slice(0, 4)] ||= []).push(l));
+  const ys = Object.keys(by).sort((a, b) => b - a);
+  const body = ys.map((y, i) => `<details class="tl-year"${i === 0 ? ' open' : ''}><summary><b>${y}</b><span>${by[y].length} ${by[y].length === 1 ? 'level' : 'levels'}</span></summary>
+    <ol class="tl">${by[y].map(l => `<li><time>${new Date(l.date + 'T00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short'})}</time><a href="#/${l.rank}"><b>${esc(l.name)}</b><small>#${l.rank}</small></a>${tier(l.tier)}</li>`).join('')}</ol></details>`).join('');
+  return panel('Timeline', `<p class="rate-note" style="margin-top:0">Every level in the order it was beaten, newest first.</p>${body}`);
+}
+function fabHtml(isList) {
+  const n = isList ? activeCount() : 0;
+  return `<button type="button" class="fab" id="fab" aria-label="Menu" aria-expanded="${sheetOpen}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>${n ? `<span class="fab-n">${n}</span>` : ''}</button>
   <div class="sheet${sheetOpen ? ' open' : ''}" id="sheet"><div class="sheet-back" id="sheetback"></div>
-    <div class="sheet-box" role="dialog" aria-label="Search, filter and sort"><div class="sheet-head"><b>Search, sort &amp; filter</b><button type="button" id="sheetx" aria-label="Close">&times;</button></div><div class="sheet-body">${controls()}</div></div></div>`;
+    <div class="sheet-box" role="dialog" aria-label="Menu"><div class="sheet-head"><b>${isList ? 'Menu' : 'Menu'}</b><button type="button" id="sheetx" aria-label="Close">&times;</button></div><div class="sheet-body">${isList ? controls() : ''}${modePanel()}</div></div></div>`;
 }
 function resetControls() { query = ''; tierSel.clear(); sortBy = 'rank'; sortDir = 'asc'; viewMode = 'cards'; groupTier = false; }
 function listSide() {
@@ -352,6 +398,7 @@ function statsPage(s) {
     ${panel('Yearly hardest', `<ul class="yh">${yh}</ul>`)}
     <div class="span2">${panel('Latest completions', `<div class="lvlist">${s.latest.slice(0, LATEST_COUNT).map(l => `<a class="lrow" href="#/${l.rank}"><div class="thumb ratio-16-9" ${thumbAttrs(l)}></div><span><b>#${l.rank} ${esc(l.name)}</b><small>${date(l.date)}</small></span></a>`).join('')}</div>`)}</div>
     ${hl}
+    <div class="span2">${timelinePanel(s)}</div>
   </div>`;
 }
 
@@ -403,16 +450,27 @@ document.addEventListener('click', e => {
 const MAIN = typeof MAIN_LIMIT === 'number' ? MAIN_LIMIT : 50;
 const isMain = l => l.rank <= MAIN;
 const flag = c => c ? `<img class="flag" src="https://flagcdn.com/w40/${esc(c.toLowerCase())}.png" alt="${esc(c)}">` : '';
-const players = () => PLAYERS.map(p => {
-  const list = (p.levels ? p.levels.map(find).filter(Boolean) : [...LEVELS]).sort((a, b) => a.rank - b.rank);
-  return {...p, list, score: p.score ?? list.reduce((t, l) => t + l.points, 0)};
-}).sort((a, b) => b.score - a.score).map((p, i) => ({...p, pos: i + 1}));
+/* Abb (la dueña de la lista) sale en un recuadro aparte, SIN rango; el ranking numerado es solo de los demás jugadores */
+const isOwner = p => norm(p.name) === norm(PROFILE.name);
+const players = () => {
+  const all = PLAYERS.map(p => {
+    const list = (p.levels ? p.levels.map(find).filter(Boolean) : [...LEVELS]).sort((a, b) => a.rank - b.rank);
+    return {...p, list, score: p.score ?? list.reduce((t, l) => t + l.points, 0)};
+  });
+  const rest = all.filter(p => !isOwner(p)).sort((a, b) => b.score - a.score).map((p, i) => ({...p, pos: i + 1}));
+  return [...all.filter(isOwner).map(p => ({...p, pos: 0, owner: true})), ...rest];   /* el índice 0 es Abb si está en PLAYERS */
+};
 let selPlayer = 0, pquery = '';
 const label = p => `${p.tag ? `[${esc(p.tag)}] ` : ''}${esc(p.name)}`;
 
+const pMatch = p => (p.name + ' ' + (p.tag || '')).toLowerCase().includes(pquery);
 function playerList() {
-  const list = players().map((p, i) => ({p, i})).filter(({p}) => (p.name + ' ' + (p.tag || '')).toLowerCase().includes(pquery));
+  const list = players().map((p, i) => ({p, i})).filter(({p}) => !p.owner && pMatch(p));
   return list.map(({p, i}) => `<li class="${i === selPlayer ? 'on' : ''}" data-p="${i}">${flag(p.country)}<b>#${p.pos}</b> ${label(p)} <i>${pf(p.score)}</i></li>`).join('') || '<li class="none">No players found.</li>';
+}
+function ownerBox() {
+  const o = players()[0]; if (!o || !o.owner || !pMatch(o)) return '';
+  return `<ul class="sv-owner"><li class="${selPlayer === 0 ? 'on' : ''}" data-p="0">${flag(o.country)}<b>#0</b> ${label(o)} <i>${pf(o.score)}</i></li></ul>`;
 }
 
 function profile(p) {
@@ -432,7 +490,7 @@ function profile(p) {
 function statsView() {
   return `<section class="panel fade sv"><h1 class="sv-top">Stats Viewer <span>&ndash;</span> <em>International</em></h1>
     <div class="sv-body"><div class="sv-left"><div class="sv-search"><i class="fa fa-search"></i><input type="text" id="pq" placeholder="Enter to search..." value="${esc(pquery)}"><i class="fa fa-times-circle" id="pclr"></i></div>
-      <ul id="plist">${playerList()}</ul></div>
+      <div id="pown">${ownerBox()}</div><ul id="plist">${playerList()}</ul></div>
       <div class="sv-right" id="pprof">${profile(players()[selPlayer])}</div></div></section>`;
 }
 
@@ -468,21 +526,22 @@ function checklistPage() {
 function render() {
   const s = calc(), route = location.hash, r = route.replace('#/', ''), l = LEVELS.find(x => x.rank === parseInt(r));
   const cm = /^compis(?:\/(\d+))?$/.exec(r), cl = cm && cm[1] ? COMPIS.find(x => x.rank === +cm[1]) : null;
-  const page = cm ? (cl ? 'compislevel' : 'compis') : ['stats', 'rating', 'viewer', 'changelog', 'compischangelog', 'checklist'].includes(r) ? r : l ? 'level' : 'list';
+  const page = cm ? (cl ? 'compislevel' : 'compis') : ['stats', 'rating', 'viewer', 'changelog', 'compischangelog', 'checklist', 'packs'].includes(r) ? r : l ? 'level' : 'list';
   const wide = !['list', 'level', 'compis', 'compislevel'].includes(page), isCompis = ['compis', 'compislevel', 'compischangelog'].includes(page);
   document.body.classList.toggle('wide', wide);
   document.body.classList.toggle('is-list', page === 'list' || page === 'compis');
   document.documentElement.classList.toggle('theme-compis', isCompis);   /* tema verde de la Compis list */
-  $('#main').innerHTML = page === 'compis' ? compisOverview() : page === 'compislevel' ? compisDetail(cl) : page === 'stats' ? statsPage(s) : page === 'rating' ? ratingPage() : page === 'viewer' ? statsView() : page === 'changelog' ? changelogPage() : page === 'compischangelog' ? changelogPage(true) : page === 'checklist' ? checklistPage() : l ? detail(l) : overview();
+  $('#main').innerHTML = page === 'compis' ? compisOverview() : page === 'compislevel' ? compisDetail(cl) : page === 'stats' ? statsPage(s) : page === 'rating' ? ratingPage() : page === 'viewer' ? statsView() : page === 'changelog' ? changelogPage() : page === 'compischangelog' ? changelogPage(true) : page === 'checklist' ? checklistPage() : page === 'packs' ? packsPage() : l ? detail(l) : overview();
   $('#side').innerHTML = wide ? '' : isCompis ? compisSide() : listSide();
   const fw = $('#fabwrap') || document.body.appendChild(Object.assign(document.createElement('div'), {id: 'fabwrap'}));
-  fw.innerHTML = page === 'list' && !wide1072() ? fabHtml() : '';
+  fw.innerHTML = !wide1072() ? fabHtml(page === 'list') : '';
+  paintMode();
   watch();
   document.querySelectorAll('nav [data-r]').forEach(a => a.classList.toggle('active', a.dataset.r === (page === 'level' ? 'list' : page === 'compislevel' ? 'compis' : page)));
   /* barra con scroll horizontal: se centra el apartado activo */
   const ai = document.querySelector('nav .nav-item.active'), ag = ai && ai.parentElement;
   if (ag && ag.scrollWidth > ag.clientWidth) ag.scrollLeft = ai.offsetLeft - (ag.clientWidth - ai.offsetWidth) / 2;
-  const names = {stats: "Abb's Stats", rating: 'Rating', viewer: 'Stats Viewer', changelog: 'Changelog', compis: 'Compis list', compischangelog: 'Compis changelog', checklist: 'Checklist'};
+  const names = {stats: "Abb's Stats", rating: 'Rating', viewer: 'Stats Viewer', changelog: 'Changelog', compis: 'Compis list', compischangelog: 'Compis changelog', checklist: 'Checklist', packs: 'Packs'};
   document.title = (page === 'level' ? `#${l.rank} ${l.name}` : page === 'compislevel' ? `#${cl.rank} ${cl.name}` : names[page] || "Abb's Extreme Demonlist") + (page === 'list' ? '' : " · Abb's Demonlist");
   const q = $('#q'); if (q) q.oninput = e => { query = e.target.value.toLowerCase(); if (route.length > 2) location.hash = '#/'; else { $('#main').innerHTML = overview(); watch(); } };
   const tf = $('#tf'); if (tf) {
@@ -516,10 +575,11 @@ function render() {
   const tmb = $('#tmback'); if (tmb) tmb.onclick = e => { e.preventDefault(); tm = null; render(); };
   const cq = $('#cq'); if (cq) cq.oninput = e => { cquery = e.target.value.toLowerCase(); if (page !== 'compis') location.hash = '#/compis'; else { $('#main').innerHTML = compisOverview(); watch(); } };
   const pq = $('#pq'); if (pq) {
-    const upd = () => { $('#plist').innerHTML = playerList(); };
+    const upd = () => { $('#plist').innerHTML = playerList(); $('#pown').innerHTML = ownerBox(); };
     pq.oninput = e => { pquery = e.target.value.toLowerCase(); upd(); };
     $('#pclr').onclick = () => { pquery = ''; pq.value = ''; upd(); };
-    $('#plist').onclick = e => { const li = e.target.closest('[data-p]'); if (li) { selPlayer = +li.dataset.p; upd(); $('#pprof').innerHTML = profile(players()[selPlayer]); } };
+    const pick = e => { const li = e.target.closest('[data-p]'); if (li) { selPlayer = +li.dataset.p; upd(); $('#pprof').innerHTML = profile(players()[selPlayer]); } };
+    $('#plist').onclick = pick; $('#pown').onclick = pick;
   }
   if (route !== last) { scrollTo(0, 0); last = route; }
 }

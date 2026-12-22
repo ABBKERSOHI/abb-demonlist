@@ -46,7 +46,7 @@ const CHANGELOG = [
   {date: "2026-11-30", type: "swap",    a: "Killbot", posA: 12, b: "Xronier", posB: 13,
     explanation: "Looking back at both levels being so close together, the debate of \"Xronier's actual difficulty\" returned, as it is a very weird level to rank properly beacuse of the experience and the type of level, its a very learny, fast paced, muscle memory demon that is also really, REALLY short, so its first placement was very weird to calculate. Looking down at Killbot (level directly below) Xronier felt really off by the passing of time, so after a long while, it was decided to study the levels of similar difficulty as Xronier. The results concluded on Xronier winning against Diamond disco, Delta interface, and Falling being the last level to lose against it, then losing to Killbot directly, as the next level to judge would be Chromatic haze, which is a whole tier higher. All this meant that the best possible outcome was to just swap Killbot and Xronier, moving Killbot up one spot."
   },
-  {date: "2026-11-30", type: "raised",  level: "PROTOFLICKER",  from: 45, to: 43, above: "Untitled",   below: "moment"},
+  {date: "2026-11-30", type: "raised",  level: "PROTOFLICKER",  from: 44, to: 43, above: "Untitled",   below: "moment"},
   {date: "2026-11-30", type: "lowered", level: "Bausha Vortex", from: 22, to: 24, above: "CHROMA II",  below: "Berserk"},
   {date: "2026-11-30", type: "swap",    a: "Storming Summit", posA: 3, b: "Arctic Lights", posB: 4,
    explanation: "As a result of analyzing these levels and completions by time to time, seeing the experiences and overall difficulty of the level, we've come to the conclusion that Storming Summit is probably harder than Arctic Lights (this change is highly subject to change)."},
