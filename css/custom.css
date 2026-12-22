@@ -336,37 +336,6 @@ header nav .nav-item{flex:0 0 auto;white-space:nowrap}
   header nav .nav-item{padding:0 14px;font-size:12px;letter-spacing:0}
 }
 
-/* =====================================================================
-   TEMA "COMPIS LIST": verde en vez de azul, y botones verde pastel en vez de morado pastel.
-   Se activa solo en las páginas de la Compis list (la clase theme-compis la pone app.js en <html>).
-   Para cambiar los colores: modifica las variables de aquí.
-   ===================================================================== */
-html.theme-compis{
-  --accent:#a0e6ba; --accent-hover:#88d6a6; --accent-click:#71c28f;     /* verde pastel (botones y pestaña activa) */
-  --page-bg:#0e1913;
-  --color-bg:#1b2a22;
-  --color-text:#dcebe2;
-  --color-border:#355245;
-  --color-border-broken:#54755f;
-  --color-link:#8fe0b4;
-  --color-link-dark:#8fe0b4;
-  --color-pc-button-bg:var(--accent);
-  --color-pc-button-bg-hover:var(--accent-hover);
-  --color-pc-button-bg-click:var(--accent-click);
-  --color-pc-button-text:#0d2a1a;            /* texto oscuro: se lee mejor sobre verde pastel */
-  --color-pc-button-text-click:#0d2a1a;
-  --color-unobstrusive-button-bg:var(--color-bg);
-  --color-unobstrusive-button-bg-hover:#26392f;
-  --color-unobstrusive-button-bg-click:#304a3c;
-}
-html.theme-compis .fade{border-color:#365a48}
-html.theme-compis q{color:#bcd2c5}
-html.theme-compis .search,html.theme-compis .sv-search{border-color:#6b9480}
-html.theme-compis ::placeholder{color:#83a592}
-html.theme-compis .card{background:#243a2e}
-html.theme-compis .sv-done a:hover,html.theme-compis .panel h2 a:hover,html.theme-compis .nav-item:hover{color:#c4f2da}
-html.theme-compis .thumb{background-color:#0a120d}
-html.theme-compis footer{background:#0a120d;box-shadow:0 -1px 10px 6px #0a120d}   /* el brillo de arriba del pie era azul/rosado: ahora del mismo verde */
 /* en pantallas grandes los 6 apartados caben sin scroll si se reduce un poco el tamaño del texto */
 @media (min-width:1251px) and (max-width:1399px){header nav .nav-icon{font-size:16px;white-space:nowrap}header nav .nav-item{font-size:13px;padding-left:10px;padding-right:10px}}
 @media (min-width:901px) and (max-width:1100px){header nav .nav-icon{font-size:13px}header nav .nav-item{font-size:11px;padding-left:7px;padding-right:7px}}
@@ -415,7 +384,6 @@ html.theme-compis footer{background:#0a120d;box-shadow:0 -1px 10px 6px #0a120d} 
 #history-table td a{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.4)}
 #history-table .cl-tier{font-size:.72em}
 @media (max-width:600px){#history-table{font-size:.85em}#history-table td:first-child{white-space:normal;word-break:break-all;max-width:5.5em}}
-html.theme-compis #history-table th{color:#0e1913}
 #history-table{table-layout:fixed}
 #history-table th:nth-child(1){width:7.5em}#history-table th:nth-child(2){width:5.5em}#history-table th:nth-child(3){width:6.5em}
 #history-table td:last-child{overflow-wrap:anywhere}
@@ -560,18 +528,6 @@ header nav .nav-group-mode{flex:none;margin-left:0}
 .tl a b{overflow:hidden;text-overflow:ellipsis}.tl a:hover b{color:var(--color-pc-button-bg)}
 .tl a small{opacity:.6}.tl .tier{font-size:.65em}
 
-/* ---------- Packs ---------- */
-.pack-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.pack-head h2{margin:0}
-.pack-meta{font-size:.85em;opacity:.75;font-weight:700}
-.pack-desc{opacity:.8;margin:6px 0 10px}
-.pack-lv{list-style:none;margin:10px 0;padding:0}
-.pack-lv a{display:flex;align-items:center;gap:12px;padding:9px 6px;border-top:1px solid var(--color-border);text-decoration:none;color:inherit}
-.pack-lv a:hover em{color:var(--color-pc-button-bg)}
-.pack-lv b{min-width:2.6em;opacity:.8}.pack-lv em{font-style:normal;flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis}
-.pack-lv .tier{font-size:.7em}.pack-lv i{font-style:normal;font-size:.85em;opacity:.7;min-width:4.5em;text-align:right}
-.pack-bar{height:8px;background:rgba(128,128,128,.25);border-radius:4px;overflow:hidden}.pack-bar span{display:block;height:100%;background:var(--color-pc-button-bg)}
-.pack-note{font-size:.85em;opacity:.75;margin:6px 0 0}
-
 /* =====================================================================
    MODO CLARO (html[data-mode="light"]). El modo oscuro es el de por defecto.
    ===================================================================== */
@@ -580,11 +536,6 @@ html[data-mode="light"]{
   --color-border:#d3d9e6; --color-border-broken:#a9b2c6; --color-link:#7a26c2; --color-link-dark:#7a26c2;
   --color-unobstrusive-button-bg-hover:#e9edf6; --color-unobstrusive-button-bg-click:#dce2f0;
   --color-unobstrusive-button-text-click:#000; color-scheme:light;
-}
-html[data-mode="light"].theme-compis{
-  --page-bg:#e8f3ec; --color-bg:#ffffff; --color-text:#22352b; --color-border:#bcd6c6; --color-border-broken:#8fb19d;
-  --color-link:#1f7a48; --color-link-dark:#1f7a48;
-  --color-unobstrusive-button-bg-hover:#e3f1e8; --color-unobstrusive-button-bg-click:#d2e8db;
 }
 html[data-mode="light"] .fade{border-color:#d3d9e6;box-shadow:0 2px 12px rgba(30,40,70,.08)}
 html[data-mode="light"] q{color:#4a5368}
@@ -602,7 +553,6 @@ html[data-mode="light"] .cl-av{box-shadow:0 0 0 2px #d3d9e6}
 html[data-mode="light"] .rec-list li:nth-child(odd){background:rgba(0,0,0,.04)}
 html[data-mode="light"] .rec-list li:nth-child(even){background:rgba(0,0,0,.015)}
 html[data-mode="light"] footer{background:#dfe4ef;color:#3a4256;box-shadow:0 -1px 10px 6px #dfe4ef}
-html[data-mode="light"].theme-compis footer{background:#d9ebe0;box-shadow:0 -1px 10px 6px #d9ebe0}
 html[data-mode="light"] .sheet-box{background:#fff;border-color:#a9b2c6;box-shadow:0 12px 40px rgba(30,40,70,.3)}
 html[data-mode="light"] .sheet-back{background:rgba(20,25,40,.35)}
 html[data-mode="light"] .so-sel{color-scheme:light;border-color:#a9b2c6}

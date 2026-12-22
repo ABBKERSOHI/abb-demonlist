@@ -1,6 +1,5 @@
 /* El ranking es el orden de LEVELS en data/levels.js */
 LEVELS.forEach((l, i) => l.rank = i + 1);
-COMPIS.forEach((l, i) => l.rank = i + 1);   /* COMPIS LIST: el orden de data/compis.js es el ranking */
 /* PUNTOS: el último nivel de la lista da 1 punto y cada nivel por encima da un poco más.
    puntos = (posición contando desde abajo) ^ POINTS_CURVE  (1 = sube de forma lineal; más de 1 = los de arriba valen más).
    Al añadir/quitar niveles se recalculan todos solos. */
@@ -207,7 +206,6 @@ function detail(l) {
   const info = [['Tier', tier(l.tier)], ['Points', pf(l.points)], ['Length', esc(l.length)], ['Completed', date(l.date)],
     ['Attempts', num(l.attempts)], ['Worst death', esc(l.worstDeath)], ['Enjoyment', esc(l.enjoyment) + (typeof l.enjoyment === 'number' ? '/10' : '')], ['Luck', esc(l.luck)],
     ['Recommended?', esc(l.recommend)], ['Level type', esc(l.type)], ['Balance', esc(l.balance)]];
-  { const pk = packsOf(l); if (pk.length) info.push([pk.length > 1 ? 'Packs' : 'Pack', pk.map(x => `<a href="#/packs">${esc(x.name)}</a>`).join(', ')]); }
   const video = videoBlock(l);
   return `<section class="panel fade"><div class="underlined lvhead"><h1 class="lvtitle">
     <span class="arr">${prev ? `<a href="#/${prev.rank}"><i class="fa fa-chevron-left"></i></a>` : ''}</span><span class="nm">${esc(l.name)}</span><span class="arr">${next ? `<a href="#/${next.rank}"><i class="fa fa-chevron-right"></i></a>` : ''}</span></h1>
@@ -252,7 +250,6 @@ function buildHistory() {
   return (_hist = H);
 }
 function history(l) {
-  clCompis = false;
   const rows = buildHistory()[norm(l.name)] || [];
   const body = rows.map(r => `<tr class="${r.change === null ? 'h-add' : r.change < 0 ? 'h-up' : 'h-down'}"><td>${r.date}</td><td>${r.change === null ? '-' : r.change < 0 ? '&uarr; ' + -r.change : '&darr; ' + r.change}</td><td>${r.pos}</td><td>${r.reason}</td></tr>`).join('');
   return `<section class="panel fade hist" id="hist"><button type="button" class="hist-head" aria-expanded="false" aria-controls="hist-body"><h2>Position History</h2><i class="fa fa-chevron-down"></i></button>
@@ -272,32 +269,6 @@ function records(l) {
     ${rows ? `<ul class="rec-list">${rows}</ul>` : '<p class="rec-note">No records yet! Be the first to achieve one!</p>'}</section>`;
 }
 
-/* ---------- COMPIS LIST (misma estructura que la Demonlist, sin puntos ni estadísticas extra) ---------- */
-let cquery = '';
-function compisOverview() {
-  const list = COMPIS.filter(l => l.name.toLowerCase().includes(cquery));
-  return list.map(l => `<section class="panel big fade flex mobile-col" style="overflow:hidden">
-    <a class="thumb ratio-16-9" ${l.video ? `href="${esc(l.video)}" target="_blank" rel="noopener"` : `href="#/compis/${l.rank}"`} style="position:relative" ${thumbAttrs(l)}></a>
-    <div class="flex demon-info" style="align-items:center"><div class="demon-byline">
-      <h2 style="text-align:left;margin-bottom:0"><a href="#/compis/${l.rank}">#${l.rank} &#8211; ${esc(l.name)}</a></h2>
-      <h3 style="text-align:left">${tier(l.tier)}</h3>
-      <div class="small-info">Completed ${date(l.date)}<br><b>${num(l.attempts)} attempts</b></div>
-    </div></div></section>`).join('') || '<section class="panel fade"><p>No levels found.</p></section>';
-}
-function compisDetail(l) {
-  const prev = COMPIS.find(x => x.rank === l.rank - 1), next = COMPIS.find(x => x.rank === l.rank + 1);
-  const info = [['Tier', tier(l.tier)], ['Completed', date(l.date)], ['Attempts', num(l.attempts)]];
-  return `<section class="panel fade"><div class="underlined lvhead"><h1 class="lvtitle">
-    <span class="arr">${prev ? `<a href="#/compis/${prev.rank}"><i class="fa fa-chevron-left"></i></a>` : ''}</span><span class="nm">${esc(l.name)}</span><span class="arr">${next ? `<a href="#/compis/${next.rank}"><i class="fa fa-chevron-right"></i></a>` : ''}</span></h1>
-    <h3>#${l.rank} on the Compis list</h3></div>
-    ${videoBlock(l)}
-    <div class="underlined lvinfo" id="level-info">${info.map(([k, v]) => `<div class="lvcell"><b>${k}</b><span>${v}</span></div>`).join('')}</div>
-    <div class="flex" style="margin-top:15px"><a class="button blue hover" href="#/compis">Back to the list</a></div></section>`;
-}
-function compisSide() {
-  return panel('Welcome', `<p>${esc(COMPIS_INFO.welcome)}</p><div class="flex"><a class="button blue hover" href="#/">Open Abb's list</a></div>`)
-    + `<section class="panel fade" style="text-align:left"><div class="search"><input type="text" id="cq" placeholder="Search level…" value="${esc(cquery)}"></div></section>`;
-}
 
 
 let sheetOpen = false;
@@ -339,21 +310,6 @@ document.addEventListener('click', e => {
   if (e.target.closest('#modebtn')) setMode(getMode() === 'light' ? 'dark' : 'light');
 });
 
-/* ---------- Packs ---------- */
-const packLevels = pk => pk.levels.map(find).filter(Boolean).sort((a, b) => a.rank - b.rank);
-const packsOf = l => (typeof PACKS === 'undefined' ? [] : PACKS).filter(pk => pk.levels.some(n => norm(n) === norm(l.name)));
-function packsPage() {
-  const list = typeof PACKS === 'undefined' ? [] : PACKS;
-  const cards = list.map(pk => {
-    const ls = packLevels(pk), pts = ls.reduce((t, l) => t + l.points, 0), hardest = ls[0];
-    return `<section class="panel fade pack" style="text-align:left"><div class="pack-head"><h2>${esc(pk.name)}</h2><span class="pack-meta">${ls.length} ${ls.length === 1 ? 'level' : 'levels'} &middot; ${pf(pts)} pts</span></div>
-      ${pk.description ? `<p class="pack-desc">${esc(pk.description)}</p>` : ''}
-      <ul class="pack-lv">${ls.map(l => `<li><a href="#/${l.rank}"><b>#${l.rank}</b><em>${esc(l.name)}</em>${tier(l.tier)}<i>${pf(l.points)}</i></a></li>`).join('')}</ul>
-      <div class="pack-bar" title="Beaten ${ls.length}/${pk.levels.length}"><span style="width:${pk.levels.length ? Math.round(ls.length / pk.levels.length * 100) : 0}%"></span></div>
-      <p class="pack-note">Beaten ${ls.length}/${pk.levels.length}${hardest ? ` &middot; hardest: <a href="#/${hardest.rank}">${esc(hardest.name)}</a>` : ''}</p></section>`;
-  }).join('');
-  return `<section class="panel fade"><h1 class="sv-top" style="margin-bottom:6px">Packs</h1><p class="rate-note">Groups of levels that share something. Their points and positions update with the list.</p></section>${cards || '<section class="panel fade"><p>No packs yet.</p></section>'}`;
-}
 
 /* ---------- Línea temporal de ABB (sale sola de las fechas de los niveles) ---------- */
 function timelinePanel(s) {
@@ -417,25 +373,23 @@ function ratingPage() {
 }
 
 /* ---------- Página CHANGELOG (estilo canal "changelog" del Discord de Pointercrate) ---------- */
-let clCompis = false;   /* true mientras se dibuja el Compis changelog: los nombres se buscan en COMPIS y el texto dice "Compis List" */
-const clName = n => { const l = clCompis ? COMPIS.find(x => norm(x.name) === norm(n)) : find(n);
-  return l ? `<a href="#/${clCompis ? 'compis/' : ''}${l.rank}">${esc(n)}</a> <span class="cl-tier">${tier(l.tier)}</span>` : `<b>${esc(n)}</b>`; };
+const clName = n => { const l = find(n);
+  return l ? `<a href="#/${l.rank}">${esc(n)}</a> <span class="cl-tier">${tier(l.tier)}</span>` : `<b>${esc(n)}</b>`; };
 function clText(e) {
-  const LST = clCompis ? 'Compis List' : 'List';
+  const LST = 'List';
   const push = e.pushes ? ` This pushes ${clName(e.pushes)} into the ${esc(e.into || 'Extended')} List.` : '';
   if (e.type === 'swap') return `${clName(e.a)} and ${clName(e.b)} have been swapped on the ${LST}, with ${clName(e.a)} now above at #${e.posA}, and ${clName(e.b)} below at #${e.posB}.${push}`;
   const ab = [e.above && `above ${clName(e.above)}`, e.below && `below ${clName(e.below)}`].filter(Boolean).join(' and ');
   if (e.type === 'removed') return `${clName(e.level)} has been removed from the ${LST} (it was #${e.from}${ab ? ', ' + ab : ''}).${e.brings ? ` This moves ${clName(e.brings)} up into the ${esc(e.into || 'Main')} List.` : ''}`;
   const head = {added: `placed at #${e.to}`, raised: `raised from #${e.from} to #${e.to}`, lowered: `lowered from #${e.from} to #${e.to}`}[e.type];
-  const hardest = e.type === 'added' && e.to === 1 && !clCompis ? ', making this the hardest level beaten by ABB' : '';
+  const hardest = e.type === 'added' && e.to === 1 ? ', making this the hardest level beaten by ABB' : '';
   const by = e.by ? `, completed by ${esc(e.by)}` : '';
   return `${clName(e.level)} has been ${head} on the ${LST}${ab ? ', ' + ab : ''}${hardest}${by}.${push}`;
 }
 const clDate = e => { const [y, m, d] = e.date.split('-'); return `${d}/${m}/${y.slice(2)}${e.time ? ', ' + e.time : ''}`; };
-function changelogPage(compis = false) {
-  clCompis = compis;
-  const entries = compis ? COMPIS_CHANGELOG : CHANGELOG;
-  return `<section class="panel fade"><h1 class="sv-top" style="margin-bottom:6px">${compis ? 'Compis Changelog' : 'Changelog'}</h1><p class="rate-note">Every change made to the ${compis ? 'Compis list' : 'list'}, newest first.</p>
+function changelogPage() {
+  const entries = CHANGELOG;
+  return `<section class="panel fade"><h1 class="sv-top" style="margin-bottom:6px">Changelog</h1><p class="rate-note">Every change made to the list, newest first.</p>
     <div class="cl-list">${entries.map((e, i) => `<article class="cl-msg"><img class="cl-av" src="img/avatar.jpg" alt="Abb"><p class="cl-text">${clText(e)}</p><span class="cl-sep"></span><time class="cl-date">${clDate(e)}</time>
       <span class="cl-slot">${e.explanation ? `<button type="button" class="cl-toggle" aria-expanded="false" aria-controls="cl-x${i}" aria-label="Show explanation of the change" title="Explanation of the change"><i class="fa fa-chevron-down"></i></button>` : ''}</span>
       ${e.explanation ? `<div class="cl-more" id="cl-x${i}"><div><p><b>Explanation of the change</b>${esc(e.explanation)}</p></div></div>` : ''}</article>`).join('')}</div></section>`;
@@ -525,24 +479,22 @@ function checklistPage() {
 
 function render() {
   const s = calc(), route = location.hash, r = route.replace('#/', ''), l = LEVELS.find(x => x.rank === parseInt(r));
-  const cm = /^compis(?:\/(\d+))?$/.exec(r), cl = cm && cm[1] ? COMPIS.find(x => x.rank === +cm[1]) : null;
-  const page = cm ? (cl ? 'compislevel' : 'compis') : ['stats', 'rating', 'viewer', 'changelog', 'compischangelog', 'checklist', 'packs'].includes(r) ? r : l ? 'level' : 'list';
-  const wide = !['list', 'level', 'compis', 'compislevel'].includes(page), isCompis = ['compis', 'compislevel', 'compischangelog'].includes(page);
+  const page = ['stats', 'rating', 'viewer', 'changelog', 'checklist'].includes(r) ? r : l ? 'level' : 'list';
+  const wide = !['list', 'level'].includes(page);
   document.body.classList.toggle('wide', wide);
-  document.body.classList.toggle('is-list', page === 'list' || page === 'compis');
-  document.documentElement.classList.toggle('theme-compis', isCompis);   /* tema verde de la Compis list */
-  $('#main').innerHTML = page === 'compis' ? compisOverview() : page === 'compislevel' ? compisDetail(cl) : page === 'stats' ? statsPage(s) : page === 'rating' ? ratingPage() : page === 'viewer' ? statsView() : page === 'changelog' ? changelogPage() : page === 'compischangelog' ? changelogPage(true) : page === 'checklist' ? checklistPage() : page === 'packs' ? packsPage() : l ? detail(l) : overview();
-  $('#side').innerHTML = wide ? '' : isCompis ? compisSide() : listSide();
+  document.body.classList.toggle('is-list', page === 'list');
+  $('#main').innerHTML = page === 'stats' ? statsPage(s) : page === 'rating' ? ratingPage() : page === 'viewer' ? statsView() : page === 'changelog' ? changelogPage() : page === 'checklist' ? checklistPage() : l ? detail(l) : overview();
+  $('#side').innerHTML = wide ? '' : listSide();
   const fw = $('#fabwrap') || document.body.appendChild(Object.assign(document.createElement('div'), {id: 'fabwrap'}));
   fw.innerHTML = !wide1072() ? fabHtml(page === 'list') : '';
   paintMode();
   watch();
-  document.querySelectorAll('nav [data-r]').forEach(a => a.classList.toggle('active', a.dataset.r === (page === 'level' ? 'list' : page === 'compislevel' ? 'compis' : page)));
+  document.querySelectorAll('nav [data-r]').forEach(a => a.classList.toggle('active', a.dataset.r === (page === 'level' ? 'list' : page)));
   /* barra con scroll horizontal: se centra el apartado activo */
   const ai = document.querySelector('nav .nav-item.active'), ag = ai && ai.parentElement;
   if (ag && ag.scrollWidth > ag.clientWidth) ag.scrollLeft = ai.offsetLeft - (ag.clientWidth - ai.offsetWidth) / 2;
-  const names = {stats: "Abb's Stats", rating: 'Rating', viewer: 'Stats Viewer', changelog: 'Changelog', compis: 'Compis list', compischangelog: 'Compis changelog', checklist: 'Checklist', packs: 'Packs'};
-  document.title = (page === 'level' ? `#${l.rank} ${l.name}` : page === 'compislevel' ? `#${cl.rank} ${cl.name}` : names[page] || "Abb's Extreme Demonlist") + (page === 'list' ? '' : " · Abb's Demonlist");
+  const names = {stats: "Abb's Stats", rating: 'Rating', viewer: 'Stats Viewer', changelog: 'Changelog', checklist: 'Checklist'};
+  document.title = (page === 'level' ? `#${l.rank} ${l.name}` : names[page] || "Abb's Extreme Demonlist") + (page === 'list' ? '' : " · Abb's Demonlist");
   const q = $('#q'); if (q) q.oninput = e => { query = e.target.value.toLowerCase(); if (route.length > 2) location.hash = '#/'; else { $('#main').innerHTML = overview(); watch(); } };
   const tf = $('#tf'); if (tf) {
     const apply = () => { if (route.length > 2) { location.hash = '#/'; return; } $('#main').innerHTML = overview(); watch();
@@ -573,7 +525,6 @@ function render() {
     $('#tmnow').onclick = () => { tm = null; sheetOpen = false; render(); };
   }
   const tmb = $('#tmback'); if (tmb) tmb.onclick = e => { e.preventDefault(); tm = null; render(); };
-  const cq = $('#cq'); if (cq) cq.oninput = e => { cquery = e.target.value.toLowerCase(); if (page !== 'compis') location.hash = '#/compis'; else { $('#main').innerHTML = compisOverview(); watch(); } };
   const pq = $('#pq'); if (pq) {
     const upd = () => { $('#plist').innerHTML = playerList(); $('#pown').innerHTML = ownerBox(); };
     pq.oninput = e => { pquery = e.target.value.toLowerCase(); upd(); };
