@@ -20,6 +20,7 @@
 //                  "This pushes X into the Extended List."  (con  into: "Legacy"  se cambia el nombre de la lista).
 //   explanation -> texto largo. Si lo pones, el anuncio muestra una flecha que despliega "Explanation of the change".
 const CHANGELOG = [
+  {date: "2026-12-23", type: "added", level: "vast waters", to: 62, above: "Fair Morning", below: "Concaved Memories"},
   {date: "2026-12-21", type: "added", level: "Cat Planet", to: 55, above: "To The Blue Moon", below: "ETERNAL"},
   {date: "2026-12-20", type: "added", level: "Heartbeat", to: 58, above: "Glide", below: "Novalis"},
   {date: "2026-12-19", type: "added", level: "Glide", to: 58, above: "Concaved Memories", below: "Novalis"},

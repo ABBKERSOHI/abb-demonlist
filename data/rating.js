@@ -8,6 +8,7 @@
 // CAMBIAR UNA NOTA: edita el número. QUITARLO: borra su línea.
 const RATING_WEIGHTS = {gameplay: 0.60, deco: 0.25, song: 0.15};
 const RATINGS = [
+  {level: "vast waters", gameplay: 5, deco: 0, song: 9.5},
   {level: "Cat Planet", gameplay: 7, deco: 7, song: 8},
   {level: "Heartbeat", gameplay: 2, deco: 4, song: 3},
   {level: "Glide", gameplay: 1, deco: 6, song: 8},
