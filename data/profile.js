@@ -70,4 +70,28 @@ const PLAYERS = [
     "Heartbeat", "nowdead", "Red World Rebirth", "UltraSans", "Cataclysm", "Misty Mountains", "niwa", "troll levle", "Acu",
     "the super hotdog", "Red World", "rauchkammer"
   ]},
+  {name: "TheSantyy", tag: "HOLA", country: "es", levels: [
+    "Wasureta", "Untitled", "nowdead", "Napalm", "Voided", "UltraSans", "Cataclysm", "Misty Mountains", "niwa", "troll levle",
+    "Acu"
+  ]},
+  {name: "Nines", tag: "HOLA", country: "es", levels: [
+    "Sonic Wave", "Quantum Processing", "Black Blizzard", "Blade of Justice", "Bloodbath", "gravity", "moment",
+    "Conical Depression", "aftermath", "Heartbeat", "Fair Morning", "I NEVER DREAM", "Red World Rebirth",
+    "Hidden in the Sand", "Cataclysm", "niwa", "troll levle", "Acu", "Through The Decay", "Red World", "rauchkammer"
+  ]},
+  {name: "RubenChuGD", tag: "HOLA", country: "es", levels: [
+    "Arctic Lights", "Sunset Sandstorm", "Sonic Wave", "Artificial Ascent", "Delta Interface", "Quantum Processing",
+    "Black Blizzard", "Blade of Justice", "Bloodbath", "moment", "Conical Depression", "Galaxy Gas", "Sigma Interface",
+    "aftermath", "To The Blue Moon", "Annihilation Nation", "Heartbeat", "Glide", "nowdead", "Volume", "Red World Rebirth",
+    "Hidden in the Sand", "Cataclysm", "Misty Mountains", "Acu", "Through The Decay", "Red World", "rauchkammer"
+  ]},
+  {name: "Kimmerz", tag: "QW3", country: "es", levels: [
+    "Wasureta", "Sonic Wave", "Quantum Processing", "milo", "Blade of Justice", "Bloodbath", "gravity", "moment", "aftermath",
+    "Cat Planet", "Heartbeat", "Hidden in the Sand", "Cataclysm", "niwa", "Acu", "the super hotdog", "Through The Decay",
+    "rauchkammer"
+  ]},
+  {name: "VPR", tag: "HOLA", country: "es", levels: [
+    "Quantum Processing", "Blade of Justice", "Bloodbath", "aftermath", "Heartbeat", "Red World Rebirth",
+    "Hidden in the Sand", "Cataclysm", "niwa", "Acu", "the super hotdog", "Through The Decay", "Red World", "rauchkammer"
+  ]},
 ];
